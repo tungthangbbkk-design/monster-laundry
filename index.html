@@ -1,0 +1,1807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monster Laundry</title>
+<meta name="claude:search" content="Monster Laundry is a playable casual time-management browser game prototype. You run a laundry shop for monsters, dragging stained clothes through a cleaning station, washers, a dryer and a delivery counter before customers run out of patience. Colorful 2D cartoon placeholder art, five days of levels, star ratings and money goals, similar to diner-dash style management games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap">
+<style>
+/* MONSTER LAUNDRY - prototype styles. Colors follow Sheet 05 Art Direction palette. */
+:root {
+  --navy: #1E1B3A; --panel: #2A2550; --panel2: #352F63; --line: #4A4380;
+  --ink: #2A2338; --cream: #FFF6EC; --wall: #FFE3CC; --wall2: #FFD6B8;
+  --teal: #2EC4B6; --yellow: #FFD23F; --pink: #FF5D8F; --orange: #FF8C42;
+  --ok: #2EC27E; --err: #E5383B; --blue: #4FB3FF; --purple: #7B2FF7;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #120F26; overflow: hidden; }
+body { font-family: 'Fredoka', 'Trebuchet MS', 'Segoe UI', sans-serif; color: #fff; user-select: none; -webkit-user-select: none; }
+button { font-family: inherit; }
+.hidden { display: none !important; }
+
+#viewport { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, #2A2550, #0E0B1F 70%); }
+#stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; overflow: hidden; background: #FFE3CC; border-radius: 6px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+
+/* ---------- Shop background (ENV_001..ENV_004) ---------- */
+#shop { position: absolute; inset: 0; }
+#shop .wall { position: absolute; left: 0; right: 0; top: 64px; height: 500px;
+  background: repeating-linear-gradient(90deg, var(--wall) 0 40px, var(--wall2) 40px 80px); }
+#shop .wall::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: #E8A87C; border-top: 4px solid #C9845A; }
+#shop .floor { position: absolute; left: 0; right: 0; top: 564px; bottom: 0;
+  background-color: #C9B6E4; background-image: linear-gradient(45deg, #B8A1DB 25%, transparent 25%, transparent 75%, #B8A1DB 75%), linear-gradient(45deg, #B8A1DB 25%, transparent 25%, transparent 75%, #B8A1DB 75%);
+  background-size: 60px 60px; background-position: 0 0, 30px 30px; }
+#shop .sign { position: absolute; left: 1010px; top: 70px; padding: 4px 18px; background: var(--navy); color: var(--yellow); border-radius: 0 0 14px 14px; font-weight: 700; font-size: 15px; letter-spacing: 1px; }
+
+/* ---------- HUD (UI_010..UI_016) ---------- */
+#hud { position: absolute; left: 0; top: 0; width: 1600px; height: 64px; background: var(--navy); display: flex; align-items: center; gap: 14px; padding: 0 16px; z-index: 20; border-bottom: 4px solid #0E0B1F; }
+.hud-chip { display: flex; align-items: center; gap: 8px; background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 6px 14px; font-size: 20px; font-weight: 700; height: 44px; }
+.hud-chip svg { width: 26px; height: 26px; }
+.hud-chip small { font-size: 13px; color: #B9B3E0; font-weight: 600; }
+#hud-day { color: var(--yellow); }
+#hud-time.warn { color: #FF8A8A; animation: pulse 0.8s infinite; }
+#hud-goal { width: 300px; }
+.goalbar { flex: 1; height: 14px; background: #120F26; border-radius: 8px; overflow: hidden; border: 2px solid var(--line); }
+.goalbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--teal), var(--ok)); transition: width .4s; }
+.goalbar.done i { background: linear-gradient(90deg, var(--yellow), #FFB703); }
+#hud-title { font-weight: 700; font-size: 22px; color: #fff; margin-right: auto; letter-spacing: .5px; }
+#hud-title b { color: var(--pink); }
+.icon-btn { width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--line); background: var(--panel); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 8px; transition: transform .1s, background .15s; }
+.icon-btn:hover { background: var(--panel2); transform: translateY(-2px); }
+.icon-btn svg { width: 24px; height: 24px; }
+
+/* ---------- Area frames ---------- */
+.area { position: absolute; border-radius: 18px; }
+.area-title { position: absolute; left: 12px; top: -2px; transform: translateY(-50%); background: var(--navy); color: #fff; font-size: 13px; font-weight: 700; padding: 3px 12px; border-radius: 10px; letter-spacing: .8px; z-index: 3; white-space: nowrap; }
+
+/* Reception & customer queue (UI_020..UI_024) */
+#reception { left: 16px; top: 80px; width: 420px; height: 470px; background: linear-gradient(#FFF1E4, #FFE0C7); border: 4px solid #E8A87C; overflow: hidden; }
+#reception .door { position: absolute; left: 12px; top: 26px; width: 70px; height: 150px; background: #8E6CFF; border: 4px solid #5B3FC4; border-radius: 35px 35px 4px 4px; }
+#reception .door::after { content: ''; position: absolute; right: 10px; top: 72px; width: 9px; height: 9px; border-radius: 50%; background: var(--yellow); }
+#reception .window { position: absolute; right: 20px; top: 30px; width: 110px; height: 70px; background: linear-gradient(#BDE6FF, #8FD0FF); border: 4px solid #fff; border-radius: 10px; box-shadow: 0 0 0 3px #E8A87C; }
+#queue { position: absolute; left: 0; right: 0; bottom: 76px; height: 310px; display: flex; justify-content: space-around; align-items: flex-end; padding: 0 6px; }
+.spot { width: 134px; height: 300px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.spot::after { content: ''; position: absolute; bottom: -4px; width: 100px; height: 12px; border-radius: 50%; background: rgba(232,168,124,.45); }
+#reception .counter { position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: linear-gradient(#C9845A, #A86A42); border-top: 6px solid #E8A87C; display: flex; align-items: center; justify-content: center; color: #FFE3CC; font-weight: 700; letter-spacing: 2px; font-size: 15px; }
+
+.customer { position: relative; width: 134px; display: flex; flex-direction: column; align-items: center; cursor: pointer; z-index: 2; animation: walkin .7s ease-out; }
+.customer .char-svg { width: 128px; height: 146px; overflow: visible; transition: transform .15s; }
+.customer:hover .char-svg { transform: scale(1.06); }
+.customer.leaving { animation: walkout .9s ease-in forwards; pointer-events: none; }
+.customer .tag { margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--ink); background: #fff; border-radius: 8px; padding: 1px 8px; border: 2px solid var(--ink); white-space: nowrap; }
+.patience { width: 110px; height: 10px; margin-top: 4px; background: rgba(42,35,56,.25); border-radius: 6px; overflow: hidden; border: 2px solid var(--ink); }
+.patience i { display: block; height: 100%; background: var(--ok); width: 100%; }
+.patience.mid i { background: var(--yellow); }
+.patience.low i { background: var(--err); }
+.bubble { position: absolute; bottom: 186px; left: 50%; transform: translateX(-50%); background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 16px; padding: 6px 8px; display: flex; gap: 4px; align-items: center; min-width: 96px; justify-content: center; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
+.bubble::after { content: ''; position: absolute; bottom: -12px; left: 50%; margin-left: -8px; border: 8px solid transparent; border-top-color: var(--ink); }
+.bubble .gmini { width: 38px; height: 38px; }
+.bubble .gmini svg { width: 100%; height: 100%; }
+.bubble .excl { font-size: 26px; font-weight: 900; color: var(--pink); animation: bounce .6s infinite alternate; }
+.bubble.ticket { font-size: 13px; font-weight: 700; min-width: 0; padding: 3px 10px; bottom: 192px; }
+.customer.new .bubble { animation: pop .3s; }
+.say { position: absolute; bottom: 250px; left: 50%; transform: translateX(-50%); width: 170px; background: var(--navy); color: #fff; font-size: 12px; font-weight: 600; padding: 6px 8px; border-radius: 10px; text-align: center; animation: fadeup 2.6s forwards; pointer-events: none; z-index: 5; }
+.customer.received .char-svg { filter: none; }
+.customer.awaiting { filter: drop-shadow(0 0 8px rgba(255,93,143,.8)); }
+
+/* Character animations (ANM_xxx) */
+.char-svg .float { animation: float 2.2s ease-in-out infinite; }
+.char-svg .squish { animation: squish 1.4s ease-in-out infinite; transform-origin: 70px 150px; }
+.char-svg .wing-l { animation: flapL 1.2s ease-in-out infinite; transform-origin: 44px 110px; }
+.char-svg .wing-r { animation: flapR 1.2s ease-in-out infinite; transform-origin: 96px 110px; }
+.char-svg .tail { animation: tail 1.8s ease-in-out infinite; transform-origin: 96px 134px; }
+.char-svg .aura circle { animation: twinkle 1.6s infinite alternate; }
+.char-svg .fx-sweat, .char-svg .fx-tear { animation: drip 1.2s infinite; }
+.char-svg .fx-smoke circle { animation: smoke 1s infinite; }
+.expr-happy .char-svg { animation: hop .45s ease-in-out 3; }
+.expr-angry .char-svg { animation: shake .3s linear infinite; }
+.expr-surprised .char-svg { animation: pop .35s; }
+.customer.idle .char-svg { animation: breathe 2.4s ease-in-out infinite; }
+
+/* ---------- Machines (MCH_xxx, UI_030..UI_045) ---------- */
+#workzone { left: 452px; top: 80px; width: 1132px; height: 470px; display: flex; gap: 14px; }
+.machine { position: relative; height: 100%; border-radius: 18px; background: rgba(255,255,255,.35); border: 3px dashed transparent; transition: border-color .15s, background .15s, box-shadow .15s; display: flex; flex-direction: column; align-items: center; padding: 26px 10px 10px; }
+.m-label { position: absolute; top: 4px; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; align-items: center; font-weight: 700; font-size: 14px; color: var(--ink); letter-spacing: .5px; }
+.m-state { font-size: 11px; padding: 2px 8px; border-radius: 8px; background: #6E6690; color: #fff; }
+.machine[data-state=WORKING] .m-state { background: var(--blue); }
+.machine[data-state=COMPLETE] .m-state { background: var(--ok); }
+.machine[data-state=ERROR] .m-state { background: var(--err); }
+.machine.dz-valid { border-color: var(--ok); background: rgba(46,194,126,.18); }
+.machine.dz-invalid { opacity: .7; }
+.machine.dz-hover { box-shadow: 0 0 0 5px var(--ok), 0 0 30px rgba(46,194,126,.8); background: rgba(46,194,126,.3); }
+.machine.dz-hover.dz-bad { box-shadow: 0 0 0 5px var(--err); background: rgba(229,56,59,.2); }
+.machine.shake-err { animation: shake .35s linear 2; }
+
+.washer, .dryer { width: 254px; }
+.m-body { position: relative; width: 224px; height: 300px; border-radius: 22px; background: linear-gradient(#FBFDFF, #DCE6F2); border: 4px solid var(--ink); box-shadow: inset 0 -10px 0 rgba(0,0,0,.06), 0 8px 0 rgba(42,35,56,.25); }
+.dryer .m-body { background: linear-gradient(#FFF6EA, #FFE1C2); }
+.m-panel { height: 56px; border-bottom: 4px solid var(--ink); display: flex; align-items: center; justify-content: space-between; padding: 0 14px; background: #C8D6E8; border-radius: 18px 18px 0 0; }
+.dryer .m-panel { background: #FFC48A; }
+.m-dial { width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 3px solid var(--ink); position: relative; }
+.m-dial::after { content: ''; position: absolute; left: 12px; top: 2px; width: 3px; height: 12px; background: var(--ink); border-radius: 2px; transform-origin: 1.5px 12px; }
+.machine[data-state=WORKING] .m-dial::after { animation: spin 1s linear infinite; }
+.m-display { min-width: 84px; height: 30px; border-radius: 8px; background: #16302B; color: #6CFFB0; font-family: Consolas, monospace; font-size: 16px; display: flex; align-items: center; justify-content: center; border: 3px solid var(--ink); }
+.m-light { width: 18px; height: 18px; border-radius: 50%; background: #8A8FA8; border: 3px solid var(--ink); }
+.machine[data-state=WORKING] .m-light { background: var(--blue); animation: blink .6s infinite; }
+.machine[data-state=COMPLETE] .m-light { background: var(--ok); animation: blink .9s infinite; }
+.machine[data-state=ERROR] .m-light { background: var(--err); animation: blink .25s infinite; }
+.m-door { position: absolute; left: 50%; top: 82px; width: 176px; height: 176px; margin-left: -88px; border-radius: 50%; background: #9AA6BA; border: 8px solid #6E7A90; box-shadow: inset 0 0 0 4px var(--ink), 0 0 0 4px var(--ink); overflow: hidden; }
+.dryer .m-door { background: #E0B08A; border-color: #B9805A; }
+.m-drum { position: absolute; inset: 8px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #EAF4FF, #A9BEDA); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.dryer .m-drum { background: radial-gradient(circle at 40% 35%, #FFF3E2, #E8BE98); }
+.m-water { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: rgba(79,179,255,.55); transition: height .6s; }
+.machine[data-state=WORKING] .m-water { height: 55%; animation: slosh 1s ease-in-out infinite alternate; }
+.dryer .m-water { background: rgba(255,170,90,.25); }
+.m-slot { position: relative; width: 120px; height: 120px; display: flex; align-items: center; justify-content: center; z-index: 2; }
+.machine[data-state=WORKING] .m-slot { animation: spin 1.2s linear infinite; }
+.washer[data-state=WORKING] .m-body, .dryer[data-state=WORKING] .m-body { animation: rumble .18s linear infinite; }
+.bubbles i { position: absolute; bottom: 10px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; background: rgba(255,255,255,.35); animation: bubble 1.4s infinite; z-index: 3; }
+.heatwave { position: absolute; top: -26px; left: 50%; margin-left: -30px; width: 60px; height: 26px; display: none; }
+.dryer[data-state=WORKING] .heatwave { display: block; }
+.heatwave i { position: absolute; bottom: 0; width: 6px; height: 20px; border-radius: 4px; background: rgba(255,140,66,.6); animation: steam 1s infinite; }
+.m-progress { width: 224px; height: 18px; margin-top: 16px; background: #fff; border: 3px solid var(--ink); border-radius: 10px; overflow: hidden; position: relative; }
+.m-progress i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(45deg, var(--blue) 0 10px, #7CC6FF 10px 20px); }
+.dryer .m-progress i { background: repeating-linear-gradient(45deg, var(--orange) 0 10px, #FFB37A 10px 20px); }
+.station .m-progress i { background: repeating-linear-gradient(45deg, var(--teal) 0 10px, #7FE3DA 10px 20px); }
+.m-hint { margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--ink); text-align: center; min-height: 36px; padding: 0 6px; }
+.machine[data-state=ERROR] .m-hint { color: var(--err); font-weight: 700; }
+
+.m-picker { position: absolute; left: 50%; top: 70px; transform: translateX(-50%); width: 236px; background: var(--navy); border: 3px solid var(--yellow); border-radius: 16px; padding: 10px; z-index: 12; box-shadow: 0 10px 30px rgba(0,0,0,.4); animation: pop .2s; }
+.m-picker h4 { margin: 0 0 8px; font-size: 14px; text-align: center; color: var(--yellow); }
+.pick-btn { width: 100%; display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: center; text-align: left; background: var(--panel); color: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 9px; margin-bottom: 6px; cursor: pointer; transition: transform .1s, border-color .15s, background .15s; }
+.pick-btn:hover { border-color: var(--yellow); background: var(--panel2); transform: translateX(3px); }
+.pick-btn svg { width: 28px; height: 28px; }
+.pick-btn b { font-size: 14px; display: block; }
+.pick-btn small { font-size: 11px; color: #C9C3EE; }
+.pick-btn .cost { font-weight: 700; color: var(--yellow); font-size: 14px; }
+.pick-cancel { width: 100%; background: transparent; color: #C9C3EE; border: 0; font-size: 13px; cursor: pointer; padding: 4px; }
+.pick-cancel:hover { color: #fff; text-decoration: underline; }
+.pips { display: inline-flex; gap: 2px; vertical-align: middle; }
+.pips i { width: 8px; height: 8px; border-radius: 2px; background: #4A4380; }
+.pips i.on { background: var(--orange); }
+
+/* Cleaning station (MCH_001) */
+.station { width: 330px; }
+.st-rack { width: 300px; height: 92px; background: #A86A42; border: 4px solid var(--ink); border-radius: 14px 14px 4px 4px; display: flex; justify-content: space-around; align-items: center; padding: 6px; }
+.tool-btn { width: 86px; height: 74px; background: #FFF1E4; border: 3px solid var(--ink); border-radius: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px; transition: transform .1s, box-shadow .15s; color: var(--ink); }
+.tool-btn svg { width: 42px; height: 42px; }
+.tool-btn span { font-size: 11px; font-weight: 700; line-height: 1.1; }
+.tool-btn small { font-size: 10px; color: #8A5A00; font-weight: 700; }
+.tool-btn:hover:not(:disabled) { transform: translateY(-4px) rotate(-3deg); box-shadow: 0 6px 0 rgba(0,0,0,.2); background: #fff; }
+.tool-btn:disabled { opacity: .45; cursor: not-allowed; }
+.station.choose .tool-btn:not(:disabled) { animation: glowpulse 1s infinite; }
+.st-table { position: relative; width: 300px; height: 196px; margin-top: 8px; background: linear-gradient(#7FD1C9, #5DB8AF); border: 4px solid var(--ink); border-radius: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 0 rgba(42,35,56,.25); }
+.st-table::before { content: ''; position: absolute; inset: 12px; border: 3px dashed rgba(255,255,255,.6); border-radius: 10px; }
+.st-table .m-slot { width: 140px; height: 140px; }
+.station[data-state=WORKING] .m-slot { animation: scrub .25s linear infinite; }
+.st-fx { position: absolute; inset: 0; pointer-events: none; display: none; z-index: 4; }
+.station[data-state=WORKING] .st-fx { display: block; }
+.st-fx.fx-TOOL_001 i { position: absolute; width: 22px; height: 22px; border-radius: 50%; background: #fff; opacity: .85; animation: foam 0.9s infinite; }
+.st-fx.fx-TOOL_002 i { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #9BF58A; border: 2px solid #2E9E3A; animation: fizz 0.9s infinite; }
+.st-fx.fx-TOOL_003 { background: radial-gradient(circle at 50% 30%, rgba(255,214,102,.6), transparent 60%); animation: blink 1s infinite; }
+.st-fx.fx-TOOL_003 i { display: none; }
+.st-legs { display: flex; justify-content: space-between; width: 260px; }
+.st-legs i { width: 14px; height: 24px; background: var(--ink); border-radius: 0 0 6px 6px; }
+
+/* Delivery counter (MCH_004) */
+#delivery { left: 16px; top: 564px; width: 420px; height: 320px; padding: 26px 14px 10px; background: transparent; border: 3px dashed transparent; display: block; }
+#delivery .dl-rack { position: absolute; left: 30px; top: 24px; width: 360px; height: 10px; background: #6E6690; border-radius: 5px; }
+#delivery .dl-rack::before, #delivery .dl-rack::after { content: ''; position: absolute; top: 0; width: 8px; height: 50px; background: #6E6690; }
+#delivery .dl-rack::before { left: 0; } #delivery .dl-rack::after { right: 0; }
+#delivery .dl-counter { position: absolute; left: 14px; right: 14px; bottom: 14px; height: 200px; background: linear-gradient(#FF8FB1, #FF5D8F); border: 4px solid var(--ink); border-radius: 18px; box-shadow: 0 8px 0 rgba(42,35,56,.25); }
+#delivery .dl-top { position: absolute; left: -6px; right: -6px; top: -14px; height: 22px; background: #FFE3EC; border: 4px solid var(--ink); border-radius: 10px; }
+#delivery .dl-bell { position: absolute; right: 22px; top: -56px; width: 52px; height: 52px; }
+#delivery[data-state=WORKING] .dl-bell { animation: ring .2s infinite; }
+#delivery .dl-sign { position: absolute; left: 16px; top: 22px; font-weight: 700; color: #fff; font-size: 22px; letter-spacing: 2px; text-shadow: 0 3px 0 rgba(0,0,0,.2); }
+#delivery .dl-sub { position: absolute; left: 16px; top: 56px; right: 16px; color: #FFF0F5; font-size: 14px; font-weight: 600; }
+#delivery .m-slot { position: absolute; left: 50%; top: 36px; margin-left: -56px; width: 112px; height: 112px; }
+#delivery .box { position: absolute; left: 50%; top: 40px; margin-left: -50px; width: 100px; height: 100px; background: #E9B872; border: 4px solid var(--ink); border-radius: 8px; display: none; z-index: 3; }
+#delivery .box::after { content: ''; position: absolute; left: 40px; top: -4px; bottom: -4px; width: 12px; background: var(--pink); }
+#delivery[data-state=WORKING] .box { display: block; animation: boxdrop .4s ease-out; }
+#delivery .m-hint { position: absolute; bottom: 22px; left: 16px; right: 16px; color: #fff; text-align: left; }
+#delivery[data-state=ERROR] .m-hint { color: #fff; background: var(--err); border-radius: 8px; padding: 4px 8px; }
+
+/* ---------- Laundry basket / garment area (UI_050..) ---------- */
+#basket { left: 452px; top: 564px; width: 720px; height: 320px; background: rgba(255,255,255,.55); border: 4px solid #8E6CFF; padding: 26px 14px 14px; transition: border-color .15s, background .15s; }
+#basket.dz-valid { border-color: var(--ok); }
+#basket.dz-hover { background: rgba(46,194,126,.25); }
+#basket-slots { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 10px; height: 100%; }
+.bslot { border-radius: 14px; background: rgba(142,108,255,.12); border: 3px dashed rgba(142,108,255,.45); display: flex; align-items: center; justify-content: center; position: relative; }
+.bslot:empty::after { content: 'empty'; color: rgba(142,108,255,.6); font-size: 13px; font-weight: 600; }
+
+.gcard { position: relative; width: 116px; height: 120px; display: flex; flex-direction: column; align-items: center; cursor: grab; transition: transform .12s, filter .12s; touch-action: none; }
+.bslot .gcard { width: 200px; height: 126px; flex-direction: row; gap: 6px; }
+.gcard .garment-svg { width: 104px; height: 112px; overflow: visible; filter: drop-shadow(0 4px 0 rgba(0,0,0,.18)); }
+.gcard:hover { transform: translateY(-4px) scale(1.04); filter: drop-shadow(0 0 6px rgba(255,210,63,.9)); }
+.gcard.locked { cursor: default; }
+.gcard.locked:hover { transform: none; filter: none; }
+.gcard.dragging { opacity: .25; }
+.gcard.selected .garment-svg { filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 6px var(--yellow)) drop-shadow(0 0 3px var(--yellow)); }
+.gcard .ginfo { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; width: 84px; }
+.m-slot .gcard .ginfo, #delivery .gcard .ginfo { display: none; }
+.otag { font-size: 12px; font-weight: 700; color: #fff; padding: 2px 7px; border-radius: 8px; border: 2px solid rgba(0,0,0,.35); white-space: nowrap; }
+.gstate { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 8px; color: #fff; background: #6E6690; white-space: nowrap; }
+.gstate.DIRTY { background: #8B5E3C; } .gstate.PRE_TREATED { background: var(--teal); } .gstate.WASHING { background: var(--blue); }
+.gstate.CLEAN { background: #3D8BFF; } .gstate.DRYING { background: var(--orange); } .gstate.READY { background: var(--ok); } .gstate.DAMAGED { background: var(--err); }
+.gname { font-size: 12px; font-weight: 700; color: var(--ink); }
+.m-slot .gcard .garment-svg { width: 110px; height: 118px; }
+.gcard .flag { position: absolute; top: -6px; right: -4px; width: 26px; height: 26px; z-index: 2; }
+
+#drag-layer { position: absolute; inset: 0; pointer-events: none; z-index: 60; }
+.ghost { position: absolute; width: 120px; height: 128px; margin: -64px 0 0 -60px; transform: rotate(-6deg) scale(1.1); filter: drop-shadow(0 14px 10px rgba(0,0,0,.35)); }
+.ghost .garment-svg { width: 100%; height: 100%; overflow: visible; }
+.ghost.back { transition: left .25s, top .25s, opacity .25s; opacity: 0; }
+
+/* ---------- Order panel (UI_060..UI_066) ---------- */
+#orders { left: 1186px; top: 564px; width: 398px; height: 320px; background: var(--navy); border: 4px solid #0E0B1F; padding: 22px 12px 10px; color: #fff; }
+#orders .area-title { background: var(--pink); }
+#ticket-row { display: flex; gap: 6px; flex-wrap: wrap; min-height: 30px; margin-bottom: 8px; }
+.tchip { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; padding: 3px 8px 3px 4px; border-radius: 10px; background: var(--panel); border: 2px solid var(--line); cursor: pointer; color: #fff; }
+.tchip:hover { border-color: var(--yellow); }
+.tchip.sel { border-color: var(--yellow); background: var(--panel2); }
+.tchip i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; border: 2px solid rgba(0,0,0,.4); }
+#detail { display: grid; grid-template-columns: 104px 1fr; gap: 10px; }
+#detail .dpic { width: 104px; height: 112px; background: #FFF6EC; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+#detail .dpic svg { width: 90px; height: 96px; overflow: visible; }
+#detail h3 { margin: 0; font-size: 17px; color: var(--yellow); }
+#detail .meta { font-size: 12px; color: #C9C3EE; margin: 2px 0 6px; }
+#detail .row { display: flex; align-items: center; gap: 6px; font-size: 13px; margin: 3px 0; }
+#detail .row b { color: #fff; min-width: 62px; display: inline-block; color: #B9B3E0; font-weight: 600; }
+.rule { grid-column: 1 / -1; background: var(--panel); border-left: 5px solid var(--teal); border-radius: 8px; padding: 6px 9px; font-size: 13px; line-height: 1.35; }
+.rule b { color: var(--yellow); }
+.steps { grid-column: 1 / -1; display: flex; gap: 4px; }
+.steps span { flex: 1; text-align: center; font-size: 11px; font-weight: 700; padding: 4px 0; border-radius: 6px; background: #3A3355; color: #9C95C9; }
+.steps span.done { background: var(--ok); color: #fff; }
+.steps span.now { background: var(--yellow); color: var(--ink); }
+.steps span.bad { background: var(--err); color: #fff; }
+#detail-empty { color: #9C95C9; font-size: 14px; text-align: center; padding-top: 50px; line-height: 1.5; }
+
+/* ---------- Overlays & screens ---------- */
+.screen { position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(18,15,38,.78); }
+.card { background: var(--navy); border: 4px solid var(--line); border-radius: 26px; padding: 30px 40px; text-align: center; color: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.5); animation: pop .25s; }
+.card h2 { margin: 0 0 6px; font-size: 40px; color: var(--yellow); }
+.card p { color: #D8D3F5; font-size: 18px; line-height: 1.45; margin: 8px 0; }
+.btn { font-size: 22px; font-weight: 700; padding: 12px 30px; border-radius: 16px; border: 0; cursor: pointer; color: var(--ink); background: var(--yellow); box-shadow: 0 6px 0 #C98C00; transition: transform .1s, box-shadow .1s, filter .15s; margin: 6px; min-width: 200px; }
+.btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 9px 0 #C98C00; filter: brightness(1.05); }
+.btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 #C98C00; }
+.btn.alt { background: var(--teal); box-shadow: 0 6px 0 #1B8A80; }
+.btn.alt:hover:not(:disabled) { box-shadow: 0 9px 0 #1B8A80; }
+.btn.ghost-btn { background: var(--panel); color: #fff; box-shadow: 0 6px 0 #0E0B1F; }
+.btn.ghost-btn:hover:not(:disabled) { box-shadow: 0 9px 0 #0E0B1F; }
+.btn.danger { background: var(--err); color: #fff; box-shadow: 0 6px 0 #8F1D1F; }
+.btn:disabled { opacity: .4; cursor: not-allowed; }
+.btn.small { font-size: 16px; padding: 8px 18px; min-width: 0; }
+
+/* Main menu (UI_001..UI_008, BG_001, ILL_001) */
+#menu { background: radial-gradient(circle at 50% 30%, #4A2C8F, #1E1B3A 65%); flex-direction: column; }
+#menu .bubbles-bg i { position: absolute; border-radius: 50%; border: 3px solid rgba(255,255,255,.35); background: rgba(255,255,255,.08); animation: rise linear infinite; }
+.logo { position: relative; text-align: center; margin-top: -10px; }
+.logo h1 { margin: 0; font-size: 104px; line-height: .95; font-weight: 700; color: var(--yellow); text-shadow: 0 8px 0 #C2410C, 0 14px 30px rgba(0,0,0,.4); letter-spacing: 2px; }
+.logo h1 span { display: block; color: #7FE3DA; text-shadow: 0 8px 0 #1B6F68, 0 14px 30px rgba(0,0,0,.4); font-size: 84px; }
+.logo p { margin: 14px 0 0; font-size: 20px; color: #E3DDFF; }
+#menu-cast { display: flex; gap: 18px; margin: 18px 0 10px; }
+#menu-cast .char-svg { width: 120px; height: 138px; overflow: visible; }
+#menu-cast > div { animation: breathe 2.4s ease-in-out infinite; }
+#menu-cast > div:nth-child(2) { animation-delay: .3s; } #menu-cast > div:nth-child(3) { animation-delay: .6s; } #menu-cast > div:nth-child(4) { animation-delay: .9s; } #menu-cast > div:nth-child(5) { animation-delay: 1.2s; }
+#menu-buttons { display: flex; flex-wrap: wrap; justify-content: center; max-width: 900px; }
+#menu-foot { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 14px; color: #9C95C9; }
+#menu-progress { color: #C9C3EE; font-size: 16px; margin-top: 6px; min-height: 22px; }
+
+.days-grid { display: grid; grid-template-columns: repeat(5, 150px); gap: 14px; margin: 20px 0; }
+.daybtn { background: var(--panel); border: 3px solid var(--line); border-radius: 16px; padding: 12px 8px; color: #fff; cursor: pointer; font-family: inherit; transition: transform .1s, border-color .15s; }
+.daybtn:hover:not(:disabled) { transform: translateY(-4px); border-color: var(--yellow); }
+.daybtn:disabled { opacity: .4; cursor: not-allowed; }
+.daybtn b { font-size: 26px; color: var(--yellow); display: block; }
+.daybtn span { font-size: 13px; display: block; color: #D8D3F5; }
+.daybtn .dstars { margin-top: 6px; display: flex; justify-content: center; gap: 2px; }
+.daybtn .dstars svg { width: 18px; height: 18px; }
+
+.howto { display: grid; grid-template-columns: repeat(3, 300px); gap: 14px; text-align: left; margin: 16px 0; }
+.howto div { background: var(--panel); border-radius: 14px; padding: 12px 14px; font-size: 15px; line-height: 1.4; color: #E3DDFF; }
+.howto div b { color: var(--yellow); display: block; font-size: 17px; margin-bottom: 4px; }
+.stain-table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; text-align: left; }
+.stain-table td, .stain-table th { padding: 6px 8px; border-bottom: 1px solid var(--line); color: #E3DDFF; }
+.stain-table th { color: var(--yellow); font-size: 13px; }
+
+/* Day intro (UI_070) */
+.intro-new { display: flex; gap: 20px; align-items: center; background: var(--panel); border-radius: 18px; padding: 14px 18px; margin: 14px 0; text-align: left; }
+.intro-new .char-svg { width: 120px; height: 138px; flex: none; overflow: visible; }
+.intro-new h3 { margin: 0 0 4px; color: var(--pink); font-size: 22px; }
+.intro-new p { margin: 2px 0; font-size: 16px; }
+.goal-line { font-size: 20px; color: #fff; }
+.goal-line b { color: var(--yellow); }
+
+/* Summary (UI_080..UI_088) */
+.sum-grid { display: grid; grid-template-columns: repeat(3, 210px); gap: 12px; margin: 18px 0; }
+.sum-grid div { background: var(--panel); border-radius: 14px; padding: 12px; }
+.sum-grid small { display: block; color: #B9B3E0; font-size: 14px; }
+.sum-grid b { font-size: 32px; color: #fff; }
+.sum-grid .good b { color: var(--ok); } .sum-grid .bad b { color: #FF8A8A; } .sum-grid .gold b { color: var(--yellow); }
+.verdict { font-size: 24px; font-weight: 700; padding: 8px 18px; border-radius: 14px; display: inline-block; }
+.verdict.pass { background: rgba(46,194,126,.2); color: #7CF0B5; } .verdict.fail { background: rgba(229,56,59,.2); color: #FF9A9A; }
+.bigstars { display: flex; justify-content: center; gap: 8px; margin: 6px 0; }
+.bigstars svg { width: 54px; height: 54px; }
+.bigstars svg.on { animation: starpop .5s backwards; }
+
+/* Pause (UI_090) */
+#pause .card { min-width: 420px; }
+.toggle-row { display: flex; justify-content: space-between; align-items: center; font-size: 18px; background: var(--panel); border-radius: 12px; padding: 10px 14px; margin: 8px 0; }
+
+/* Tutorial (UI_095) */
+#tutorial { position: absolute; inset: 0; z-index: 35; pointer-events: none; }
+#tut-box { position: absolute; width: 420px; background: #fff; color: var(--ink); border: 4px solid var(--ink); border-radius: 18px; padding: 14px 16px; font-size: 17px; line-height: 1.4; box-shadow: 0 10px 0 rgba(0,0,0,.2); pointer-events: auto; animation: pop .25s; }
+#tut-box h4 { margin: 0 0 4px; color: var(--pink); font-size: 19px; }
+#tut-box .tut-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 13px; color: #6E6690; }
+#tut-box button { background: none; border: 0; color: #6E6690; cursor: pointer; font-family: inherit; font-size: 13px; text-decoration: underline; }
+#tut-ring { position: absolute; border: 5px solid var(--pink); border-radius: 20px; box-shadow: 0 0 0 9999px rgba(18,15,38,.35), 0 0 24px var(--pink); animation: ringpulse 1.1s infinite; transition: all .3s; }
+
+/* Feedback FX (VFX_xxx) */
+#fx-layer { position: absolute; inset: 0; pointer-events: none; z-index: 50; }
+.float-text { position: absolute; font-weight: 700; font-size: 26px; text-shadow: 0 3px 0 rgba(0,0,0,.35); animation: floatup 1.6s ease-out forwards; white-space: nowrap; transform: translateX(-50%); }
+.float-text.good { color: var(--yellow); } .float-text.bad { color: #FF6B6B; } .float-text.info { color: #fff; font-size: 20px; }
+.coin-fx { position: absolute; width: 26px; height: 26px; animation: coinfly 0.9s ease-in forwards; }
+.spark { position: absolute; width: 12px; height: 12px; background: var(--yellow); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: burst .7s ease-out forwards; }
+#toast { position: absolute; left: 50%; top: 78px; transform: translateX(-50%); z-index: 55; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.toast { padding: 8px 18px; border-radius: 14px; font-weight: 700; font-size: 17px; color: #fff; background: var(--navy); border: 3px solid var(--line); animation: toastin 2.6s forwards; box-shadow: 0 8px 20px rgba(0,0,0,.3); }
+.toast.err { background: var(--err); border-color: #8F1D1F; } .toast.ok { background: var(--ok); border-color: #1B7F50; } .toast.warn { background: #FFB703; color: var(--ink); border-color: #C98C00; }
+
+#rotate-hint { display: none; }
+
+/* ---------- Keyframes ---------- */
+@keyframes pulse { 50% { opacity: .5; } }
+@keyframes blink { 50% { opacity: .35; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes rumble { 0% { transform: translate(0,0); } 25% { transform: translate(1.5px,-1px); } 50% { transform: translate(-1px,1px); } 75% { transform: translate(1px,1px); } }
+@keyframes slosh { from { transform: skewY(-4deg); } to { transform: skewY(4deg); } }
+@keyframes bubble { 0% { transform: translateY(0) scale(.6); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-140px) scale(1.2); opacity: 0; } }
+@keyframes steam { 0% { transform: translateY(0); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(-20px); opacity: 0; } }
+@keyframes scrub { 0% { transform: translateX(-4px) rotate(-2deg); } 50% { transform: translateX(4px) rotate(2deg); } 100% { transform: translateX(-4px) rotate(-2deg); } }
+@keyframes foam { 0% { transform: scale(.2); opacity: 0; } 40% { opacity: .9; } 100% { transform: scale(1.4) translateY(-20px); opacity: 0; } }
+@keyframes fizz { 0% { transform: translateY(0); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-50px); opacity: 0; } }
+@keyframes walkin { from { transform: translateX(-160px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes walkout { to { transform: translateX(-260px); opacity: 0; } }
+@keyframes bounce { to { transform: translateY(-4px); } }
+@keyframes pop { 0% { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.06); } 100% { transform: scale(1); opacity: 1; } }
+.bubble { animation: none; }
+@keyframes fadeup { 0% { opacity: 0; transform: translate(-50%, 6px); } 10% { opacity: 1; transform: translate(-50%, 0); } 85% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes float { 50% { transform: translateY(-8px); } }
+@keyframes squish { 50% { transform: scale(1.05, .94); } }
+@keyframes flapL { 50% { transform: rotate(-12deg); } }
+@keyframes flapR { 50% { transform: rotate(12deg); } }
+@keyframes tail { 50% { transform: rotate(8deg); } }
+@keyframes twinkle { to { opacity: .2; } }
+@keyframes drip { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(8px); opacity: 0; } }
+@keyframes smoke { 0% { transform: translateY(0) scale(.6); opacity: .9; } 100% { transform: translateY(-14px) scale(1.4); opacity: 0; } }
+@keyframes hop { 50% { transform: translateY(-16px); } }
+@keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@keyframes breathe { 50% { transform: scale(1.02, .98) translateY(1px); } }
+@keyframes ring { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+@keyframes boxdrop { from { transform: translateY(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes glowpulse { 50% { box-shadow: 0 0 0 4px var(--yellow); } }
+@keyframes rise { from { transform: translateY(0); } to { transform: translateY(-1100px); } }
+@keyframes starpop { 0% { transform: scale(0) rotate(-90deg); } 70% { transform: scale(1.3); } 100% { transform: scale(1); } }
+@keyframes ringpulse { 50% { border-color: var(--yellow); } }
+@keyframes floatup { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.8); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -70px) scale(1); } }
+@keyframes coinfly { 0% { transform: translate(0,0) scale(1); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(.6); opacity: .2; } }
+@keyframes burst { 0% { transform: translate(0,0) scale(.4); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) scale(1.3) rotate(90deg); opacity: 0; } }
+@keyframes toastin { 0% { opacity: 0; transform: translateY(-10px); } 10% { opacity: 1; transform: none; } 85% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+.bubbles { position: absolute; inset: 0; display: none; }
+.washer[data-state=WORKING] .bubbles { display: block; }
+.customer.leaving { position: absolute; bottom: 0; }
+
+</style>
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+  <div id="shop" data-asset="BG_002"><div class="wall" data-asset="ENV_001"></div><div class="floor" data-asset="ENV_002"></div></div>
+
+  <!-- HUD -->
+  <div id="hud" data-ui="UI_010">
+    <div id="hud-title">MONSTER <b>LAUNDRY</b></div>
+    <div class="hud-chip" id="hud-day" data-ui="UI_011">Day 1</div>
+    <div class="hud-chip" data-ui="UI_012"><span id="ico-clock"></span><span id="hud-time">3:00</span></div>
+    <div class="hud-chip" data-ui="UI_013"><span id="ico-coin"></span><span id="hud-money">$0</span></div>
+    <div class="hud-chip" id="hud-goal" data-ui="UI_014"><small>GOAL</small><div class="goalbar" id="goalbar"><i></i></div><small id="hud-goaltxt">$0/$55</small></div>
+    <div class="hud-chip" data-ui="UI_015"><span id="ico-star"></span><span id="hud-stars">0</span></div>
+    <button class="icon-btn" id="btn-sound" title="Sound" data-ui="UI_016"></button>
+    <button class="icon-btn" id="btn-pause" title="Pause (Esc)" data-ui="UI_017"></button>
+  </div>
+
+  <!-- Reception / queue -->
+  <div class="area" id="reception" data-ui="UI_020" data-asset="ENV_003">
+    <div class="door" data-asset="ENV_004"></div><div class="window"></div>
+    <div id="queue">
+      <div class="spot" id="spot-0"></div><div class="spot" id="spot-1"></div><div class="spot" id="spot-2"></div>
+    </div>
+    <div class="counter" data-asset="PRP_002">ORDER RECEPTION · click a customer</div>
+  </div>
+  <div class="area-title" style="left:28px;top:80px;transform:translateY(-50%)">CUSTOMER QUEUE</div>
+
+  <!-- Delivery -->
+  <div class="area machine" id="delivery" data-zone="delivery" data-state="IDLE" data-asset="MCH_004" data-ui="UI_045">
+    <div class="area-title">DELIVERY COUNTER <span class="m-state">IDLE</span></div>
+    <div class="dl-rack" data-asset="PRP_007"></div>
+    <div class="dl-counter">
+      <div class="dl-top"></div>
+      <div class="dl-bell" id="ico-bell"></div>
+      <div class="dl-sign">DELIVERY</div>
+      <div class="dl-sub">Drop READY clothes here</div>
+      <div class="m-hint">Drag a READY garment here to hand it back.</div>
+    </div>
+    <div class="m-slot"></div><div class="box" data-asset="PRP_009"></div>
+  </div>
+
+  <!-- Work zone -->
+  <div class="area" id="workzone"></div>
+
+  <!-- Basket -->
+  <div class="area" id="basket" data-zone="basket" data-ui="UI_050" data-asset="PRP_001">
+    <div class="area-title" style="background:#8E6CFF">LAUNDRY BASKET · GARMENT AREA</div>
+    <div id="basket-slots"></div>
+  </div>
+
+  <!-- Order panel -->
+  <div class="area" id="orders" data-ui="UI_060">
+    <div class="area-title">ORDERS · INSPECT</div>
+    <div id="ticket-row" data-ui="UI_061"></div>
+    <div id="detail" data-ui="UI_062"></div>
+  </div>
+
+  <div id="drag-layer"></div>
+  <div id="fx-layer"></div>
+  <div id="toast"></div>
+  <div id="tutorial" class="hidden"><div id="tut-ring"></div><div id="tut-box" data-ui="UI_095"></div></div>
+
+  <!-- Screens -->
+  <div class="screen" id="menu" data-ui="UI_001" data-asset="BG_001">
+    <div class="bubbles-bg" id="menu-bubbles"></div>
+    <div class="logo" data-asset="ILL_001"><h1>MONSTER<span>LAUNDRY</span></h1><p>Wash, dry &amp; deliver for the weirdest customers in town</p></div>
+    <div id="menu-cast"></div>
+    <div id="menu-progress"></div>
+    <div id="menu-buttons">
+      <button class="btn" id="btn-continue" data-ui="UI_002">CONTINUE</button>
+      <button class="btn alt" id="btn-new" data-ui="UI_003">NEW GAME</button>
+      <button class="btn ghost-btn" id="btn-days" data-ui="UI_004">DAY SELECT</button>
+      <button class="btn ghost-btn" id="btn-howto" data-ui="UI_005">HOW TO PLAY</button>
+      <button class="btn ghost-btn" id="btn-reset" data-ui="UI_006">RESET SAVE</button>
+    </div>
+    <div id="menu-foot">Prototype v<span id="ver"></span> · placeholder art blockout · progress saved in this browser</div>
+  </div>
+
+  <div class="screen hidden" id="days"><div class="card" data-ui="UI_007"><h2>Day Select</h2><p>Reach a day's money goal to unlock the next one.</p><div class="days-grid" id="days-grid"></div><button class="btn ghost-btn small" data-back>BACK</button></div></div>
+
+  <div class="screen hidden" id="howto"><div class="card" data-ui="UI_008" style="max-width:1020px">
+    <h2>How to Play</h2>
+    <div class="howto">
+      <div><b>1 · Receive</b>Click a waiting monster to take its order. The garment drops into the Laundry Basket.</div>
+      <div><b>2 · Inspect</b>Click any garment to see its stain, fabric care label and what it needs in the Orders panel.</div>
+      <div><b>3 · Pre-treat</b>Drag it onto the Cleaning Station and pick the right tool: Brush, Solvent or Thaw Lamp.</div>
+      <div><b>4 · Wash</b>Drag it into a washer and pick NORMAL, GENTLE or DEEP. Too much heat damages fabric; too weak leaves it dirty.</div>
+      <div><b>5 · Dry</b>Drag the clean (wet) garment into the Dryer: LOW is safe, HIGH is fast but hot.</div>
+      <div><b>6 · Deliver</b>Drag READY clothes to the Delivery Counter before patience runs out. Fast + no mistakes = 3 stars.</div>
+    </div>
+    <table class="stain-table" id="stain-table"></table>
+    <button class="btn ghost-btn small" data-back>BACK</button>
+  </div></div>
+
+  <div class="screen hidden" id="confirm"><div class="card" data-ui="UI_009"><h2 id="confirm-title">Reset save?</h2><p id="confirm-text">All progress in this browser will be erased.</p><button class="btn danger" id="confirm-yes">YES</button><button class="btn ghost-btn" id="confirm-no">CANCEL</button></div></div>
+
+  <div class="screen hidden" id="dayintro"><div class="card" id="dayintro-card" data-ui="UI_070" style="min-width:640px"></div></div>
+  <div class="screen hidden" id="summary"><div class="card" id="summary-card" data-ui="UI_080" style="min-width:720px"></div></div>
+  <div class="screen hidden" id="pause"><div class="card" data-ui="UI_090">
+    <h2>Paused</h2>
+    <div class="toggle-row"><span>Sound</span><button class="btn small ghost-btn" id="pause-sound">ON</button></div>
+    <div><button class="btn" id="pause-resume">RESUME</button></div>
+    <div><button class="btn alt" id="pause-restart">RESTART DAY</button></div>
+    <div><button class="btn ghost-btn" id="pause-howto">HOW TO PLAY</button></div>
+    <div><button class="btn ghost-btn" id="pause-menu">MAIN MENU</button></div>
+  </div></div>
+</div>
+</div>
+<script>
+window.GAME_DATA = {
+  "version": "0.9.0",
+  "stage": { "width": 1600, "height": 900 },
+  "customers": [
+    { "id": "CUS_001", "name": "Fire Dragon", "nickname": "Blaze", "species": "Baby Dragon", "stain": "STN_002", "patience": 80, "reward": 30, "color": "#FF6B35", "assetId": "CHR_001", "personality": "Hot-tempered but adorable; sneezes fire when nervous",
+      "lines": { "greet": "Achoo! ...I scorched it again.", "happy": "Wow! Not even a smell of smoke!", "angry": "Grrr! I'm fuming!", "sad": "It's... crispy. Sniff." } },
+    { "id": "CUS_002", "name": "Mud Golem", "nickname": "Clodsworth", "species": "Earth Golem", "stain": "STN_001", "patience": 110, "reward": 25, "color": "#8B5E3C", "assetId": "CHR_002", "personality": "Slow, polite, very heavy; apologises for every footprint",
+      "lines": { "greet": "Sorry... I sat in a puddle. A big one.", "happy": "So clean! I will try not to sit down.", "angry": "...GOLEM. IS. UPSET.", "sad": "Oh. Oh no." } },
+    { "id": "CUS_003", "name": "Frost Ghost", "nickname": "Wisp", "species": "Ice Spirit", "stain": "STN_004", "patience": 100, "reward": 28, "color": "#9AD8FF", "assetId": "CHR_003", "personality": "Shy and dreamy; everything it touches freezes",
+      "lines": { "greet": "Boo... it froze solid again...", "happy": "Soft and warm! How strange... I like it.", "angry": "You've left me out in the cold!", "sad": "It's ruined... like my afterlife." } },
+    { "id": "CUS_004", "name": "Slime Monster", "nickname": "Gloop", "species": "Gel Slime", "stain": "STN_003", "patience": 100, "reward": 26, "color": "#6DDB5B", "assetId": "CHR_004", "personality": "Bubbly and chatty; leaves a sticky trail wherever it bounces",
+      "lines": { "greet": "Blorp! Got a little gooey, hehe!", "happy": "Squeaky clean! BLORP!", "angry": "Glrrrk! Too slow!", "sad": "Bloop... sad bloop." } },
+    { "id": "CUS_005", "name": "Shadow Cat", "nickname": "Noctis", "species": "Night Cat", "stain": "STN_005", "patience": 95, "reward": 35, "color": "#4B2A78", "assetId": "CHR_005", "personality": "Aloof, picky and dramatic; pays very well for perfection",
+      "lines": { "greet": "Mrrow. Remove the darkness. Do not touch the fur.", "happy": "Acceptable. ...Purr.", "angry": "HSSSS! Unacceptable!", "sad": "Meow... how tragic." } }
+  ],
+  "garments": [
+    { "id": "GAR_001", "name": "T-Shirt", "material": "Cotton", "heatRes": 3, "chemRes": 3, "modes": ["MOD_001", "MOD_002", "MOD_003"], "color": "#4FB3FF", "assetId": "GRM_001", "baseCondition": 100, "possibleStains": ["STN_002", "STN_003", "STN_004", "STN_005"] },
+    { "id": "GAR_002", "name": "Hoodie", "material": "Fleece Cotton", "heatRes": 3, "chemRes": 2, "modes": ["MOD_001", "MOD_002", "MOD_003"], "color": "#FF9F43", "assetId": "GRM_002", "baseCondition": 100, "possibleStains": ["STN_001", "STN_005"] },
+    { "id": "GAR_003", "name": "Pants", "material": "Denim", "heatRes": 3, "chemRes": 3, "modes": ["MOD_001", "MOD_002", "MOD_003"], "color": "#3D6AC9", "assetId": "GRM_003", "baseCondition": 100, "possibleStains": ["STN_001", "STN_005"] },
+    { "id": "GAR_004", "name": "Dress", "material": "Silk", "heatRes": 1, "chemRes": 1, "modes": ["MOD_002"], "color": "#FF7EB6", "assetId": "GRM_004", "baseCondition": 100, "possibleStains": ["STN_004"] },
+    { "id": "GAR_005", "name": "Socks", "material": "Cotton Knit", "heatRes": 3, "chemRes": 3, "modes": ["MOD_001", "MOD_002", "MOD_003"], "color": "#F6D74A", "assetId": "GRM_005", "baseCondition": 100, "possibleStains": ["STN_001", "STN_005"] },
+    { "id": "GAR_006", "name": "Hat", "material": "Felt", "heatRes": 2, "chemRes": 2, "modes": ["MOD_001", "MOD_002"], "color": "#8E6CFF", "assetId": "GRM_006", "baseCondition": 100, "possibleStains": ["STN_003"] },
+    { "id": "GAR_007", "name": "Scarf", "material": "Wool", "heatRes": 2, "chemRes": 2, "modes": ["MOD_001", "MOD_002"], "color": "#2ECC9A", "assetId": "GRM_007", "baseCondition": 100, "possibleStains": ["STN_002", "STN_004"] },
+    { "id": "GAR_008", "name": "Monster Costume", "material": "Plush Polyester", "heatRes": 2, "chemRes": 2, "modes": ["MOD_001", "MOD_002"], "color": "#FFB020", "assetId": "GRM_008", "baseCondition": 100, "possibleStains": ["STN_002"] }
+  ],
+  "stains": [
+    { "id": "STN_001", "name": "Mud", "color": "#6B4226", "assetId": "STA_001", "pretreat": "TOOL_001", "reqEffect": 2, "heatCap": null, "difficulty": 2,
+      "visual": "Thick brown splats with drips and dry cracked edges", "method": "Scrub with Brush, then NORMAL or DEEP wash", "failure": "Without brushing, or with GENTLE wash, the garment comes out STILL DIRTY and must be re-processed" },
+    { "id": "STN_002", "name": "Burn", "color": "#2B2B2B", "assetId": "STA_002", "pretreat": null, "reqEffect": 1, "heatCap": 1, "difficulty": 3,
+      "visual": "Charred black patches with glowing orange ember edges and grey smoke wisps", "method": "No pre-treat. Heat-sensitive: GENTLE wash + LOW heat dry only", "failure": "Any wash or dry hotter than heat level 1 makes the scorched fabric DAMAGED (permanent)" },
+    { "id": "STN_003", "name": "Slime", "color": "#7BE36B", "assetId": "STA_003", "pretreat": "TOOL_002", "reqEffect": 1, "heatCap": null, "difficulty": 2,
+      "visual": "Glossy translucent green goo dripping from the top with white highlights", "method": "Apply Slime Solvent, then any compatible wash", "failure": "Without solvent the goo survives the wash: STILL DIRTY" },
+    { "id": "STN_004", "name": "Ice", "color": "#BFEFFF", "assetId": "STA_004", "pretreat": "TOOL_003", "reqEffect": 1, "heatCap": null, "difficulty": 2,
+      "visual": "Whole garment tinted icy blue, crystal shards on the surface, icicles hanging from the hem", "method": "Thaw under the Thaw Lamp, then any compatible wash", "failure": "A frozen garment jams the washer: machine goes to ERROR, garment is ejected, washer must be repaired" },
+    { "id": "STN_005", "name": "Shadow Dust", "color": "#2A1640", "assetId": "STA_005", "pretreat": null, "reqEffect": 3, "heatCap": null, "difficulty": 3,
+      "visual": "Floating purple-black particles with violet glow, misty dark vignette over the fabric", "method": "No pre-treat. Only DEEP CLEAN (effectiveness 3) removes it", "failure": "NORMAL or GENTLE wash leaves it STILL DIRTY; Deep Clean wastes time & money if fabric can't take heat 3" }
+  ],
+  "tools": [
+    { "id": "TOOL_001", "name": "Scrub Brush", "time": 2.5, "cost": 0, "assetId": "PRP_004", "treats": "STN_001", "wrongUse": "Wasted time (mistake). On frozen garments: 'Too frozen!'" },
+    { "id": "TOOL_002", "name": "Slime Solvent", "time": 2.0, "cost": 3, "chemLevel": 2, "assetId": "PRP_005", "treats": "STN_003", "wrongUse": "Wasted money (mistake). Garments with Chemical Resistance < 2 become DAMAGED (bleached)" },
+    { "id": "TOOL_003", "name": "Thaw Lamp", "time": 4.0, "cost": 1, "assetId": "PRP_006", "treats": "STN_004", "wrongUse": "Wasted time and $1 power (mistake)" }
+  ],
+  "washModes": [
+    { "id": "MOD_001", "name": "Normal Wash", "short": "NORMAL", "time": 6, "effect": 2, "cost": 2, "heat": 2, "risk": "Damages fabrics with Heat Resistance < 2 (Silk, burned items)", "icon": "ICO_012" },
+    { "id": "MOD_002", "name": "Gentle Wash", "short": "GENTLE", "time": 7, "effect": 1, "cost": 1, "heat": 1, "risk": "None - safe for every fabric, but too weak for Mud and Shadow Dust", "icon": "ICO_013" },
+    { "id": "MOD_003", "name": "Deep Clean", "short": "DEEP", "time": 9, "effect": 3, "cost": 4, "heat": 3, "risk": "Damages fabrics with Heat Resistance < 3 (Hat, Scarf, Costume, Dress, burned items)", "icon": "ICO_014" }
+  ],
+  "dryModes": [
+    { "id": "DRY_001", "name": "Low Heat", "short": "LOW", "time": 7, "cost": 1, "heat": 1, "risk": "None" },
+    { "id": "DRY_002", "name": "High Heat", "short": "HIGH", "time": 4, "cost": 2, "heat": 2, "risk": "Damages fabrics with Heat Resistance < 2 (Silk Dress, burned items)" }
+  ],
+  "machines": [
+    { "id": "MAC_001", "name": "Cleaning Station", "kind": "station", "count": 1, "assetId": "MCH_001", "fixTime": 0 },
+    { "id": "MAC_002", "name": "Washing Machine A", "kind": "washer", "count": 1, "assetId": "MCH_002", "fixTime": 2.5 },
+    { "id": "MAC_003", "name": "Washing Machine B", "kind": "washer", "count": 1, "assetId": "MCH_002", "fixTime": 2.5 },
+    { "id": "MAC_004", "name": "Dryer", "kind": "dryer", "count": 1, "assetId": "MCH_003", "fixTime": 0 },
+    { "id": "MAC_005", "name": "Delivery Counter", "kind": "delivery", "count": 1, "assetId": "MCH_004", "time": 1.0 }
+  ],
+  "rules": {
+    "basketSlots": 6,
+    "queueSpots": 3,
+    "starTimeThreshold": 0.6,
+    "starMultiplier": { "1": 0.5, "2": 0.8, "3": 1.0 },
+    "tip3Star": 0.2,
+    "damagedPayout": 0.3,
+    "deliveryTime": 1.0,
+    "washerFixTime": 2.5
+  },
+  "orderTemplates": [
+    { "id": "ORD_T01", "customer": "CUS_002", "garment": "GAR_003", "stain": "STN_001" },
+    { "id": "ORD_T02", "customer": "CUS_002", "garment": "GAR_002", "stain": "STN_001" },
+    { "id": "ORD_T03", "customer": "CUS_002", "garment": "GAR_005", "stain": "STN_001" },
+    { "id": "ORD_T04", "customer": "CUS_004", "garment": "GAR_001", "stain": "STN_003" },
+    { "id": "ORD_T05", "customer": "CUS_004", "garment": "GAR_006", "stain": "STN_003" },
+    { "id": "ORD_T06", "customer": "CUS_003", "garment": "GAR_007", "stain": "STN_004" },
+    { "id": "ORD_T07", "customer": "CUS_003", "garment": "GAR_004", "stain": "STN_004" },
+    { "id": "ORD_T08", "customer": "CUS_001", "garment": "GAR_001", "stain": "STN_002" },
+    { "id": "ORD_T09", "customer": "CUS_001", "garment": "GAR_008", "stain": "STN_002" },
+    { "id": "ORD_T10", "customer": "CUS_001", "garment": "GAR_007", "stain": "STN_002" },
+    { "id": "ORD_T11", "customer": "CUS_005", "garment": "GAR_002", "stain": "STN_005" },
+    { "id": "ORD_T12", "customer": "CUS_005", "garment": "GAR_003", "stain": "STN_005" },
+    { "id": "ORD_T13", "customer": "CUS_005", "garment": "GAR_005", "stain": "STN_005" },
+    { "id": "ORD_T14", "customer": "CUS_003", "garment": "GAR_001", "stain": "STN_004" }
+  ],
+  "days": [
+    { "id": "DAY_001", "name": "Grand Opening", "orders": ["ORD_T01", "ORD_T04", "ORD_T02", "ORD_T05"], "firstSpawn": 3, "interval": 28, "length": 180, "patienceMult": 1.4, "goal": 55, "difficulty": "Very Easy", "newCustomers": ["CUS_002", "CUS_004"], "special": "Guided tutorial with the first order. Only Mud & Slime." },
+    { "id": "DAY_002", "name": "Cold Snap", "orders": ["ORD_T01", "ORD_T06", "ORD_T04", "ORD_T14", "ORD_T03"], "firstSpawn": 3, "interval": 26, "length": 180, "patienceMult": 1.25, "goal": 70, "difficulty": "Easy", "newCustomers": ["CUS_003"], "special": "Introduces ICE: thaw before washing or the washer jams." },
+    { "id": "DAY_003", "name": "Hot Headed", "orders": ["ORD_T08", "ORD_T02", "ORD_T07", "ORD_T09", "ORD_T05", "ORD_T10"], "firstSpawn": 3, "interval": 24, "length": 210, "patienceMult": 1.1, "goal": 90, "difficulty": "Medium", "newCustomers": ["CUS_001"], "special": "Heat-sensitive orders (Burn, Silk Dress): Gentle wash + Low dry only." },
+    { "id": "DAY_004", "name": "Night Shift", "orders": ["ORD_T11", "ORD_T06", "ORD_T08", "ORD_T12", "ORD_T04", "ORD_T03", "ORD_T13"], "firstSpawn": 3, "interval": 22, "length": 210, "patienceMult": 1.0, "goal": 115, "difficulty": "Hard", "newCustomers": ["CUS_005"], "special": "Shadow Dust requires Deep Clean; Shadow Cat is picky and pays most." },
+    { "id": "DAY_005", "name": "Monster Rush", "orders": ["ORD_T09", "ORD_T11", "ORD_T07", "ORD_T01", "ORD_T05", "ORD_T12", "ORD_T10", "ORD_T14", "ORD_T02"], "firstSpawn": 3, "interval": 18, "length": 240, "patienceMult": 0.9, "goal": 150, "difficulty": "Very Hard", "newCustomers": [], "special": "All five monsters, fastest arrivals, lowest patience." }
+  ]
+};
+
+</script>
+<script>
+/* MONSTER LAUNDRY - placeholder art blockout (inline SVG).
+   Every generator is tagged with the Asset ID it stands in for (see Sheet 06 - Art Order). */
+(function () {
+  'use strict';
+  var uidN = 0;
+  function uid(p) { uidN += 1; return (p || 'u') + uidN; }
+
+  function rng(seed) {
+    var s = seed % 2147483647; if (s <= 0) s += 2147483646;
+    return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  }
+  function hashStr(t) { var h = 7; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 1000003; return h + 11; }
+
+  /* ---------- FACE / EXPRESSIONS (EXP_xxx_*) ---------- */
+  function eye(cx, cy, r, expr, o, side) {
+    var s = '';
+    var style = o.eyeStyle || 'normal';
+    var px = 0, py = r * 0.15;
+    if (expr === 'waiting') px = r * 0.4;
+    if (expr === 'sad') py = r * 0.35;
+    if (expr === 'happy') {
+      return '<path d="M' + (cx - r) + ' ' + (cy + r * 0.3) + ' Q' + cx + ' ' + (cy - r * 1.1) + ' ' + (cx + r) + ' ' + (cy + r * 0.3) + '" fill="none" stroke="' + o.ink + '" stroke-width="' + (r * 0.45) + '" stroke-linecap="round"/>';
+    }
+    var rr = expr === 'surprised' ? r * 1.25 : r;
+    if (style === 'dot') {
+      s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rr * 0.8 + '" ry="' + rr * 1.05 + '" fill="' + o.ink + '"/>';
+      s += '<circle cx="' + (cx - rr * 0.25 + px * 0.3) + '" cy="' + (cy - rr * 0.4) + '" r="' + rr * 0.28 + '" fill="#fff"/>';
+      return s;
+    }
+    if (style === 'slit') {
+      s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rr + '" ry="' + rr * 0.95 + '" fill="' + o.eyeColor + '" filter="url(#glow)"/>';
+      s += '<ellipse cx="' + (cx + px * 0.6) + '" cy="' + (cy + py * 0.4) + '" rx="' + (expr === 'surprised' ? rr * 0.35 : rr * 0.2) + '" ry="' + rr * 0.8 + '" fill="#1A0B2E"/>';
+      return s;
+    }
+    s += '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + rr + '" ry="' + rr * 1.1 + '" fill="#fff" stroke="' + o.ink + '" stroke-width="1.5"/>';
+    var pr = expr === 'surprised' ? rr * 0.38 : rr * 0.58;
+    s += '<circle cx="' + (cx + px) + '" cy="' + (cy + py) + '" r="' + pr + '" fill="' + (o.eyeColor || '#2B1B17') + '"/>';
+    s += '<circle cx="' + (cx + px - pr * 0.35) + '" cy="' + (cy + py - pr * 0.4) + '" r="' + pr * 0.35 + '" fill="#fff"/>';
+    return s;
+  }
+
+  function face(expr, o) {
+    var x = o.x, y = o.y, g = o.gap, r = o.r, ink = o.ink, s = '';
+    s += eye(x - g, y, r, expr, o, -1) + eye(x + g, y, r, expr, o, 1);
+    var bw = r * 0.4;
+    // brows
+    if (expr === 'angry') {
+      s += '<path d="M' + (x - g - r * 1.2) + ' ' + (y - r * 1.6) + ' L' + (x - g + r * 0.9) + ' ' + (y - r * 0.9) + '" stroke="' + ink + '" stroke-width="' + bw + '" stroke-linecap="round"/>';
+      s += '<path d="M' + (x + g + r * 1.2) + ' ' + (y - r * 1.6) + ' L' + (x + g - r * 0.9) + ' ' + (y - r * 0.9) + '" stroke="' + ink + '" stroke-width="' + bw + '" stroke-linecap="round"/>';
+    } else if (expr === 'sad') {
+      s += '<path d="M' + (x - g - r) + ' ' + (y - r * 1.2) + ' L' + (x - g + r * 0.8) + ' ' + (y - r * 1.8) + '" stroke="' + ink + '" stroke-width="' + bw + '" stroke-linecap="round"/>';
+      s += '<path d="M' + (x + g + r) + ' ' + (y - r * 1.2) + ' L' + (x + g - r * 0.8) + ' ' + (y - r * 1.8) + '" stroke="' + ink + '" stroke-width="' + bw + '" stroke-linecap="round"/>';
+    } else if (expr === 'surprised') {
+      s += '<path d="M' + (x - g - r) + ' ' + (y - r * 2) + ' Q' + (x - g) + ' ' + (y - r * 2.6) + ' ' + (x - g + r) + ' ' + (y - r * 2) + '" stroke="' + ink + '" stroke-width="' + bw * 0.8 + '" fill="none" stroke-linecap="round"/>';
+      s += '<path d="M' + (x + g - r) + ' ' + (y - r * 2) + ' Q' + (x + g) + ' ' + (y - r * 2.6) + ' ' + (x + g + r) + ' ' + (y - r * 2) + '" stroke="' + ink + '" stroke-width="' + bw * 0.8 + '" fill="none" stroke-linecap="round"/>';
+    }
+    // mouth
+    var my = o.mouthY, mw = o.mouthW || r * 1.4, mc = o.mouthColor || '#3A1414';
+    if (expr === 'idle') s += '<path d="M' + (x - mw * 0.6) + ' ' + my + ' Q' + x + ' ' + (my + mw * 0.55) + ' ' + (x + mw * 0.6) + ' ' + my + '" stroke="' + mc + '" stroke-width="' + bw * 0.7 + '" fill="none" stroke-linecap="round"/>';
+    else if (expr === 'waiting') s += '<path d="M' + (x - mw * 0.5) + ' ' + (my + 2) + ' L' + (x + mw * 0.5) + ' ' + (my) + '" stroke="' + mc + '" stroke-width="' + bw * 0.7 + '" stroke-linecap="round"/>';
+    else if (expr === 'happy') s += '<path d="M' + (x - mw * 0.8) + ' ' + (my - 2) + ' Q' + x + ' ' + (my + mw * 1.2) + ' ' + (x + mw * 0.8) + ' ' + (my - 2) + ' Z" fill="' + mc + '"/><ellipse cx="' + x + '" cy="' + (my + mw * 0.45) + '" rx="' + mw * 0.35 + '" ry="' + mw * 0.18 + '" fill="#FF6F91"/>';
+    else if (expr === 'angry') s += '<path d="M' + (x - mw * 0.7) + ' ' + (my + mw * 0.35) + ' Q' + x + ' ' + (my - mw * 0.4) + ' ' + (x + mw * 0.7) + ' ' + (my + mw * 0.35) + ' Z" fill="' + mc + '"/><path d="M' + (x - mw * 0.45) + ' ' + (my + mw * 0.1) + ' l' + mw * 0.2 + ' ' + mw * 0.15 + ' l' + mw * 0.2 + ' -' + mw * 0.15 + ' l' + mw * 0.2 + ' ' + mw * 0.15 + ' l' + mw * 0.2 + ' -' + mw * 0.15 + '" stroke="#fff" stroke-width="1.6" fill="none"/>';
+    else if (expr === 'sad') s += '<path d="M' + (x - mw * 0.6) + ' ' + (my + mw * 0.4) + ' Q' + x + ' ' + (my - mw * 0.3) + ' ' + (x + mw * 0.6) + ' ' + (my + mw * 0.4) + '" stroke="' + mc + '" stroke-width="' + bw * 0.7 + '" fill="none" stroke-linecap="round"/>';
+    else if (expr === 'surprised') s += '<ellipse cx="' + x + '" cy="' + (my + 3) + '" rx="' + mw * 0.35 + '" ry="' + mw * 0.5 + '" fill="' + mc + '"/>';
+    // extras
+    if (expr === 'happy' || expr === 'idle') s += '<ellipse cx="' + (x - g - r * 0.6) + '" cy="' + (y + r * 1.7) + '" rx="' + r * 0.8 + '" ry="' + r * 0.45 + '" fill="' + (o.blush || '#FF8FA3') + '" opacity=".55"/><ellipse cx="' + (x + g + r * 0.6) + '" cy="' + (y + r * 1.7) + '" rx="' + r * 0.8 + '" ry="' + r * 0.45 + '" fill="' + (o.blush || '#FF8FA3') + '" opacity=".55"/>';
+    if (expr === 'waiting') s += '<path class="fx-sweat" d="M' + (x + g + r * 2.2) + ' ' + (y - r * 1.6) + ' q' + (r * 0.7) + ' ' + (r * 1.4) + ' 0 ' + (r * 1.8) + ' q-' + (r * 0.7) + ' -' + (r * 0.4) + ' 0 -' + (r * 1.8) + 'z" fill="#7FD4FF" stroke="#2C8BC0" stroke-width="1"/>';
+    if (expr === 'sad') s += '<path class="fx-tear" d="M' + (x - g) + ' ' + (y + r * 1.2) + ' q' + (r * 0.6) + ' ' + (r * 1.3) + ' 0 ' + (r * 1.7) + ' q-' + (r * 0.6) + ' -' + (r * 0.4) + ' 0 -' + (r * 1.7) + 'z" fill="#7FD4FF"/>';
+    if (expr === 'angry') s += '<g class="fx-vein" transform="translate(' + (x + g + r * 2.4) + ',' + (y - r * 2.4) + ')"><path d="M-6 -2 Q-2 -2 -2 -6 M2 -6 Q2 -2 6 -2 M6 2 Q2 2 2 6 M-2 6 Q-2 2 -6 2" stroke="#E5383B" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>';
+    return s;
+  }
+
+  var DEFS = '<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+
+  /* ---------- CHARACTERS (CHR_001..CHR_005) ---------- */
+  var CHAR = {};
+  CHAR.CUS_001 = function (e) { // Fire Dragon - big head, small body, horns, wings
+    var ink = '#5A1E0E', b = '#FF6B35';
+    var s = '<ellipse cx="70" cy="155" rx="38" ry="5" fill="rgba(0,0,0,.18)"/>';
+    s += '<g class="wing-l"><path d="M44 104 L8 70 L16 98 L2 104 L16 112 L6 122 L44 118 Z" fill="#E63946" stroke="' + ink + '" stroke-width="2.5" stroke-linejoin="round"/></g>';
+    s += '<g class="wing-r"><path d="M96 104 L132 70 L124 98 L138 104 L124 112 L134 122 L96 118 Z" fill="#E63946" stroke="' + ink + '" stroke-width="2.5" stroke-linejoin="round"/></g>';
+    s += '<path d="M92 136 Q124 142 126 114 L136 120 L130 102 L118 112 Q118 128 92 126 Z" fill="' + b + '" stroke="' + ink + '" stroke-width="2.5"/>';
+    s += '<ellipse cx="70" cy="124" rx="28" ry="27" fill="' + b + '" stroke="' + ink + '" stroke-width="2.5"/>';
+    s += '<ellipse cx="70" cy="130" rx="17" ry="19" fill="#FFD166"/><path d="M58 122 h24 M56 131 h28 M58 140 h24" stroke="#F4A259" stroke-width="2"/>';
+    s += '<ellipse cx="56" cy="151" rx="11" ry="6" fill="' + b + '" stroke="' + ink + '" stroke-width="2.5"/><ellipse cx="84" cy="151" rx="11" ry="6" fill="' + b + '" stroke="' + ink + '" stroke-width="2.5"/>';
+    s += '<path d="M42 34 Q30 12 44 2 Q44 20 56 28 Z" fill="#FFF1D6" stroke="' + ink + '" stroke-width="2.5"/><path d="M98 34 Q110 12 96 2 Q96 20 84 28 Z" fill="#FFF1D6" stroke="' + ink + '" stroke-width="2.5"/>';
+    s += '<ellipse cx="70" cy="64" rx="44" ry="39" fill="' + b + '" stroke="' + ink + '" stroke-width="2.5"/>';
+    s += '<path d="M62 26 L66 16 L70 26 L74 16 L78 26" fill="#E63946" stroke="' + ink + '" stroke-width="2"/>';
+    s += '<ellipse cx="70" cy="86" rx="24" ry="15" fill="#FF8A5B" stroke="' + ink + '" stroke-width="2"/><ellipse cx="63" cy="81" rx="2.5" ry="2" fill="' + ink + '"/><ellipse cx="77" cy="81" rx="2.5" ry="2" fill="' + ink + '"/>';
+    s += face(e, { x: 70, y: 58, gap: 19, r: 9, ink: ink, mouthY: 90, mouthW: 12, blush: '#FFD0B0' });
+    if (e === 'angry') s += '<g class="fx-smoke"><circle cx="58" cy="72" r="5" fill="#9AA0A6" opacity=".8"/><circle cx="82" cy="72" r="5" fill="#9AA0A6" opacity=".8"/></g>';
+    if (e === 'surprised') s += '<path class="fx-flame" d="M70 104 q-8 10 0 18 q8 -8 0 -18z" fill="#FFB703"/>';
+    return s;
+  };
+  CHAR.CUS_002 = function (e) { // Mud Golem - big heavy block
+    var ink = '#3E2412', b = '#8B5E3C';
+    var s = '<ellipse cx="70" cy="155" rx="56" ry="6" fill="rgba(0,0,0,.2)"/>';
+    s += '<path d="M8 72 Q0 118 12 128 L28 124 L30 76 Z" fill="#7A4F31" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/><path d="M132 72 Q140 118 128 128 L112 124 L110 76 Z" fill="#7A4F31" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/>';
+    s += '<path d="M24 60 Q22 28 52 24 L88 24 Q118 28 116 60 L122 134 Q122 150 104 150 L36 150 Q18 150 18 134 Z" fill="' + b + '" stroke="' + ink + '" stroke-width="3"/>';
+    s += '<ellipse cx="44" cy="112" rx="12" ry="9" fill="#6B4226"/><ellipse cx="96" cy="124" rx="14" ry="10" fill="#6B4226"/><ellipse cx="88" cy="46" rx="9" ry="6" fill="#A9744F"/>';
+    s += '<circle cx="104" cy="96" r="5" fill="#9C9A93" stroke="' + ink + '" stroke-width="1.5"/><circle cx="34" cy="136" r="4" fill="#9C9A93" stroke="' + ink + '" stroke-width="1.5"/>';
+    s += '<path d="M46 26 Q50 12 58 22 Q62 10 68 22 Q74 12 78 24" fill="#7FB069" stroke="#4E7A3A" stroke-width="2"/>';
+    s += '<path d="M36 150 q4 8 8 0 M80 150 q4 10 8 0" stroke="#6B4226" stroke-width="5" stroke-linecap="round" fill="none"/>';
+    s += '<rect x="40" y="48" width="60" height="8" rx="4" fill="#6B4226"/>';
+    s += '<rect x="30" y="146" width="26" height="10" rx="5" fill="#6B4226" stroke="' + ink + '" stroke-width="2"/><rect x="84" y="146" width="26" height="10" rx="5" fill="#6B4226" stroke="' + ink + '" stroke-width="2"/>';
+    s += face(e, { x: 70, y: 66, gap: 20, r: 7, ink: ink, mouthY: 88, mouthW: 14, blush: '#C98A64' });
+    return s;
+  };
+  CHAR.CUS_003 = function (e) { // Frost Ghost - floating soft body
+    var ink = '#1F4E79';
+    var s = '<ellipse cx="70" cy="154" rx="30" ry="4" fill="rgba(31,78,121,.2)"/>';
+    s += '<g class="float">';
+    s += '<path d="M70 22 C104 22 118 48 116 82 L116 124 Q108 136 100 124 Q92 138 84 124 Q76 138 68 124 Q60 138 52 124 Q44 138 36 124 Q28 136 24 124 L24 82 C22 48 36 22 70 22 Z" fill="#D6F2FF" fill-opacity=".92" stroke="#5FA8D3" stroke-width="3"/>';
+    s += '<path d="M46 30 L50 10 L58 26 L64 4 L70 24 L76 4 L82 26 L90 10 L94 30" fill="#EFFBFF" stroke="#5FA8D3" stroke-width="2.5" stroke-linejoin="round"/>';
+    s += '<path d="M24 90 Q8 96 14 108 Q22 104 26 100" fill="#D6F2FF" stroke="#5FA8D3" stroke-width="2.5"/><path d="M116 90 Q132 96 126 108 Q118 104 114 100" fill="#D6F2FF" stroke="#5FA8D3" stroke-width="2.5"/>';
+    s += '<ellipse cx="52" cy="46" rx="10" ry="6" fill="#fff" opacity=".7"/>';
+    s += '<g fill="#fff" opacity=".9"><path d="M100 60 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2z"/><path d="M38 112 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5 l4 -1.5z"/></g>';
+    s += face(e, { x: 70, y: 66, gap: 20, r: 8, ink: ink, eyeStyle: 'dot', mouthY: 90, mouthW: 11, blush: '#9AC9FF', mouthColor: '#1F4E79' });
+    s += '</g>';
+    return s;
+  };
+  CHAR.CUS_004 = function (e) { // Slime - round translucent dome
+    var ink = '#1E6B28';
+    var s = '<ellipse cx="70" cy="152" rx="58" ry="7" fill="#6DDB5B" opacity=".35"/>';
+    s += '<g class="squish">';
+    s += '<path d="M70 44 Q64 30 72 22 Q70 34 78 40" fill="#6DDB5B" stroke="#2E9E3A" stroke-width="2.5"/>';
+    s += '<path d="M16 148 C8 96 34 46 70 46 C106 46 132 96 124 148 Q70 158 16 148 Z" fill="#6DDB5B" fill-opacity=".85" stroke="#2E9E3A" stroke-width="3"/>';
+    s += '<ellipse cx="44" cy="74" rx="12" ry="18" fill="#fff" opacity=".45" transform="rotate(30 44 74)"/>';
+    s += '<circle cx="98" cy="126" r="6" fill="#B9F5A9" opacity=".7"/><circle cx="36" cy="128" r="4" fill="#B9F5A9" opacity=".7"/><circle cx="108" cy="104" r="3" fill="#B9F5A9" opacity=".7"/>';
+    s += face(e, { x: 70, y: 96, gap: 22, r: 11, ink: ink, mouthY: 122, mouthW: 14, blush: '#3FBF4F' });
+    s += '</g>';
+    return s;
+  };
+  CHAR.CUS_005 = function (e) { // Shadow Cat - pointed ears, glowing eyes, small body
+    var ink = '#140A24', b = '#3B1F5C';
+    var s = '<ellipse cx="70" cy="155" rx="36" ry="5" fill="rgba(20,10,36,.3)"/>';
+    s += '<g class="tail"><path d="M94 140 Q132 136 124 96 Q120 82 110 92 Q122 110 96 128 Z" fill="' + b + '" stroke="' + ink + '" stroke-width="2.5"/></g>';
+    s += '<ellipse cx="70" cy="126" rx="28" ry="27" fill="' + b + '" stroke="' + ink + '" stroke-width="2.5"/>';
+    s += '<ellipse cx="58" cy="151" rx="9" ry="5" fill="' + b + '" stroke="' + ink + '" stroke-width="2"/><ellipse cx="82" cy="151" rx="9" ry="5" fill="' + b + '" stroke="' + ink + '" stroke-width="2"/>';
+    s += '<path d="M40 58 L34 16 L64 44 Z" fill="' + b + '" stroke="' + ink + '" stroke-width="2.5" stroke-linejoin="round"/><path d="M100 58 L106 16 L76 44 Z" fill="' + b + '" stroke="' + ink + '" stroke-width="2.5" stroke-linejoin="round"/>';
+    s += '<path d="M42 50 L39 26 L56 42 Z" fill="#7E57C2"/><path d="M98 50 L101 26 L84 42 Z" fill="#7E57C2"/>';
+    s += '<circle cx="70" cy="74" r="34" fill="' + b + '" stroke="' + ink + '" stroke-width="2.5"/>';
+    s += '<path d="M46 102 Q70 112 94 102 L92 108 Q70 118 48 108 Z" fill="#B388FF" stroke="' + ink + '" stroke-width="1.5"/><path d="M70 110 a6 6 0 1 0 5 9 a5 5 0 1 1 -5 -9z" fill="#FFE66D"/>';
+    s += '<path d="M40 86 L22 82 M40 90 L22 92 M100 86 L118 82 M100 90 L118 92" stroke="#B388FF" stroke-width="1.5" stroke-linecap="round"/>';
+    s += '<g class="aura" fill="#B388FF"><circle cx="24" cy="120" r="2.5"/><circle cx="118" cy="64" r="2"/><circle cx="30" cy="56" r="1.8"/><circle cx="112" cy="134" r="2.2"/></g>';
+    s += face(e, { x: 70, y: 74, gap: 15, r: 9, ink: '#E0CCFF', eyeStyle: 'slit', eyeColor: '#FFE66D', mouthY: 92, mouthW: 9, blush: '#9B5DE5', mouthColor: '#E0CCFF' });
+    return s;
+  };
+
+  function character(cid, expr) {
+    expr = expr || 'idle';
+    return '<svg class="char-svg" viewBox="0 0 140 160" data-asset="' + cid.replace('CUS', 'CHR') + '" data-expr="EXP_' + cid.slice(4) + '_' + expr.toUpperCase() + '">' + DEFS + CHAR[cid](expr) + '</svg>';
+  }
+
+  /* ---------- GARMENTS (GRM_001..008) ---------- */
+  var G = {
+    GAR_001: { path: 'M30 16 L42 10 Q50 19 58 10 L70 16 L90 32 L79 45 L70 38 L70 90 L30 90 L30 38 L21 45 L10 32 Z', detail: '<path d="M42 10 Q50 19 58 10" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="2"/><path d="M30 38 L30 46 M70 38 L70 46" stroke="rgba(0,0,0,.15)" stroke-width="2"/>' },
+    GAR_002: { path: 'M32 20 Q36 2 50 2 Q64 2 68 20 L86 30 L92 74 L80 76 L74 42 L74 92 L26 92 L26 42 L20 76 L8 74 L14 30 Z', detail: '<path d="M38 20 Q50 8 62 20 Q50 30 38 20Z" fill="rgba(0,0,0,.25)"/><path d="M36 64 L64 64 L60 80 L40 80 Z" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="2"/><path d="M46 24 L45 38 M54 24 L55 38" stroke="#fff" stroke-width="1.6"/>' },
+    GAR_003: { path: 'M28 8 L72 8 L77 92 L56 92 L50 38 L44 92 L23 92 Z', detail: '<path d="M28 16 L72 16" stroke="rgba(0,0,0,.3)" stroke-width="2"/><path d="M50 16 L50 30" stroke="rgba(0,0,0,.3)" stroke-width="1.6"/><circle cx="50" cy="12" r="1.8" fill="#F6D74A"/><path d="M34 20 Q38 28 44 22 M66 20 Q62 28 56 22" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.5"/>' },
+    GAR_004: { path: 'M38 8 L44 8 L46 20 L54 20 L56 8 L62 8 L62 32 L86 92 L14 92 L38 32 Z', detail: '<rect x="38" y="30" width="24" height="6" rx="2" fill="rgba(255,255,255,.55)"/><path d="M26 80 Q50 88 74 80" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="2"/><circle cx="50" cy="33" r="3" fill="#fff"/>' },
+    GAR_005: { path: 'M18 8 L36 8 L36 56 L50 68 Q56 80 44 84 L22 84 Q12 82 16 66 Z M56 14 L74 14 L74 60 L88 72 Q94 84 82 88 L60 88 Q50 86 54 72 Z', detail: '<path d="M18 16 L36 16 M56 22 L74 22" stroke="rgba(255,255,255,.7)" stroke-width="3"/><path d="M18 22 L36 22 M56 28 L74 28" stroke="rgba(0,0,0,.2)" stroke-width="2"/>' },
+    GAR_006: { path: 'M50 4 Q56 20 64 40 Q70 52 72 62 L92 66 Q96 76 82 78 L18 78 Q4 76 8 66 L28 62 Q32 44 42 28 Z', detail: '<path d="M28 62 Q50 70 72 62 L72 56 Q50 64 28 56 Z" fill="rgba(0,0,0,.3)"/><path d="M50 4 l3 6 l6 1 l-5 4 l1 6 l-5 -3" fill="#FFE66D"/>' },
+    GAR_007: { path: 'M14 16 Q50 6 86 16 L86 30 Q50 20 14 30 Z M60 26 L76 26 L70 86 L54 86 Z', detail: '<path d="M54 86 l2 8 M58 86 l1 8 M62 86 l0 8 M66 86 l-1 8 M70 86 l-2 8" stroke="rgba(0,0,0,.35)" stroke-width="2"/><path d="M14 22 Q50 12 86 22 M59 44 L73 44 M57 62 L71 62" stroke="rgba(255,255,255,.55)" stroke-width="3" fill="none"/>' },
+    GAR_008: { path: 'M30 22 Q30 6 50 6 Q70 6 70 22 L84 32 L92 60 L80 62 L74 44 L76 90 L56 92 L50 70 L44 92 L24 90 L26 44 L20 62 L8 60 L16 32 Z', detail: '<path d="M32 12 L24 2 L38 8 M68 12 L76 2 L62 8" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="1.5"/><ellipse cx="50" cy="22" rx="12" ry="9" fill="rgba(255,255,255,.7)"/><circle cx="45" cy="20" r="2" fill="#333"/><circle cx="55" cy="20" r="2" fill="#333"/><path d="M40 40 L46 36 L50 42 L54 36 L60 40" stroke="#E63946" stroke-width="2.5" fill="none"/><ellipse cx="50" cy="56" rx="12" ry="10" fill="rgba(255,255,255,.35)"/>' }
+  };
+
+  function stainLayer(stainId, seed, level) {
+    if (!stainId || level <= 0) return '';
+    var r = rng(seed), s = '', i, x, y;
+    var op = level;
+    if (stainId === 'STN_001') { // MUD
+      for (i = 0; i < 5; i++) {
+        x = 22 + r() * 56; y = 22 + r() * 56;
+        var rr = 7 + r() * 9;
+        s += '<circle cx="' + x + '" cy="' + y + '" r="' + rr + '" fill="#6B4226"/>';
+        s += '<circle cx="' + (x + rr * 0.9) + '" cy="' + (y - rr * 0.5) + '" r="' + rr * 0.35 + '" fill="#6B4226"/>';
+        s += '<rect x="' + (x - 2) + '" y="' + y + '" width="4" height="' + (rr + 6 + r() * 8) + '" rx="2" fill="#5A361E"/>';
+        s += '<path d="M' + (x - rr * 0.5) + ' ' + (y - rr * 0.2) + ' l4 3 l3 -2" stroke="#A9744F" stroke-width="1.2" fill="none"/>';
+      }
+      return '<g opacity="' + op + '">' + s + '</g>';
+    }
+    if (stainId === 'STN_002') { // BURN
+      for (i = 0; i < 3; i++) {
+        x = 28 + r() * 44; y = 30 + r() * 44;
+        var pts = [];
+        for (var k = 0; k < 10; k++) { var a = k / 10 * Math.PI * 2, d = (k % 2 ? 6 : 12) + r() * 6; pts.push((x + Math.cos(a) * d).toFixed(1) + ',' + (y + Math.sin(a) * d).toFixed(1)); }
+        s += '<polygon points="' + pts.join(' ') + '" fill="#2B2B2B" stroke="#FF7A1A" stroke-width="2" stroke-linejoin="round"/>';
+        s += '<circle cx="' + x + '" cy="' + y + '" r="3" fill="#FF7A1A" opacity=".8"/>';
+      }
+      return '<g opacity="' + op + '">' + s + '</g>';
+    }
+    if (stainId === 'STN_003') { // SLIME
+      s += '<path d="M10 0 L90 0 L90 22 Q86 30 82 22 Q80 44 72 40 Q68 30 64 26 Q60 56 52 52 Q48 30 44 26 Q40 40 34 38 Q30 30 28 24 Q22 50 16 44 Q14 30 10 24 Z" fill="#7BE36B" fill-opacity=".88" stroke="#2E9E3A" stroke-width="1.5"/>';
+      s += '<ellipse cx="30" cy="12" rx="6" ry="2.5" fill="#fff" opacity=".7"/><circle cx="52" cy="46" r="2" fill="#fff" opacity=".8"/><circle cx="68" cy="16" r="2.5" fill="#fff" opacity=".7"/>';
+      for (i = 0; i < 3; i++) { x = 25 + r() * 50; y = 55 + r() * 25; s += '<circle cx="' + x + '" cy="' + y + '" r="' + (3 + r() * 4) + '" fill="#7BE36B" fill-opacity=".8"/>'; }
+      return '<g opacity="' + op + '">' + s + '</g>';
+    }
+    if (stainId === 'STN_004') { // ICE
+      s += '<rect x="0" y="0" width="100" height="100" fill="#BFEFFF" opacity=".55"/>';
+      for (i = 0; i < 6; i++) {
+        x = 18 + r() * 64; y = 16 + r() * 66; var sz = 4 + r() * 6;
+        s += '<path d="M' + x + ' ' + (y - sz) + ' L' + (x + sz * 0.6) + ' ' + y + ' L' + x + ' ' + (y + sz) + ' L' + (x - sz * 0.6) + ' ' + y + ' Z" fill="#EFFBFF" stroke="#7CC6F0" stroke-width="1.2"/>';
+      }
+      s += '<path d="M20 30 L35 45 L28 60 M70 20 L60 38 L74 52" stroke="#fff" stroke-width="1.5" fill="none" opacity=".8"/>';
+      return '<g opacity="' + op + '">' + s + '</g>';
+    }
+    if (stainId === 'STN_005') { // SHADOW DUST
+      s += '<rect x="0" y="0" width="100" height="100" fill="#2A1640" opacity=".45"/>';
+      for (i = 0; i < 14; i++) { x = 10 + r() * 80; y = 10 + r() * 80; s += '<circle cx="' + x + '" cy="' + y + '" r="' + (1.5 + r() * 4) + '" fill="#1A0B2E"/>'; }
+      for (i = 0; i < 7; i++) { x = 10 + r() * 80; y = 10 + r() * 80; s += '<circle class="twinkle" cx="' + x + '" cy="' + y + '" r="' + (1 + r() * 1.6) + '" fill="#C9A6FF"/>'; }
+      return '<g opacity="' + op + '">' + s + '</g>';
+    }
+    return '';
+  }
+
+  function outsideStainFx(stainId, level) {
+    if (level < 0.9) return '';
+    if (stainId === 'STN_002') return '<g class="fx-smokewisp" opacity=".7"><path d="M40 8 q-6 -6 0 -12 q6 -6 0 -12" stroke="#9AA0A6" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M60 10 q6 -6 0 -12 q-6 -6 0 -12" stroke="#B8BEC4" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>';
+    if (stainId === 'STN_004') return '<g fill="#DFF6FF" stroke="#7CC6F0" stroke-width="1"><path d="M32 90 l3 9 l3 -9z"/><path d="M46 90 l2.5 7 l2.5 -7z"/><path d="M60 90 l3 10 l3 -10z"/></g>';
+    return '';
+  }
+
+  /* state: 'DIRTY','PRE_TREATED','WASHING','CLEAN','DRYING','READY','DAMAGED' */
+  function garment(gid, stainId, o) {
+    o = o || {};
+    var def = G[gid], color = o.color || '#ccc';
+    var cid = uid('clip'), seed = o.seed || hashStr(gid + stainId);
+    var s = '<svg class="garment-svg" viewBox="0 -14 100 118" data-asset="' + gid.replace('GAR', 'GRM') + '">';
+    s += '<defs><clipPath id="' + cid + '"><path d="' + def.path + '"/></clipPath></defs>';
+    s += outsideStainFx(o.frozen ? 'STN_004' : stainId, o.stainLevel == null ? 1 : o.stainLevel);
+    s += '<path d="' + def.path + '" fill="' + color + '" stroke="#2A2338" stroke-width="2.5" stroke-linejoin="round"/>';
+    s += '<g clip-path="url(#' + cid + ')">';
+    s += def.detail;
+    s += stainLayer(stainId, seed, o.stainLevel == null ? 1 : o.stainLevel);
+    if (o.wet) s += '<rect x="0" y="0" width="100" height="100" fill="#1E4D8C" opacity=".15"/><g fill="#7FD4FF" stroke="#2C8BC0" stroke-width=".8"><path d="M30 30 q3 6 0 8 q-3 -2 0 -8z"/><path d="M62 50 q3 6 0 8 q-3 -2 0 -8z"/><path d="M44 70 q3 6 0 8 q-3 -2 0 -8z"/></g>';
+    if (o.damaged) s += '<rect x="0" y="0" width="100" height="100" fill="#7A4A1E" opacity=".35"/><path d="M40 40 l8 -4 l6 6 l-4 8 l-9 -1z M58 66 l7 -2 l4 6 l-6 5 l-6 -3z" fill="#2A2338"/><path d="M20 88 l4 -6 l4 6 l4 -6 l4 6 M64 88 l4 -6 l4 6 l4 -6" stroke="#2A2338" stroke-width="2" fill="none"/>';
+    s += '</g>';
+    if (o.ready) s += '<g class="sparkles" fill="#FFF7AE" stroke="#F4B400" stroke-width=".8"><path d="M86 10 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 l6 -2z"/><path d="M12 70 l1.5 4 l4 1.5 l-4 1.5 l-1.5 4 l-1.5 -4 l-4 -1.5 l4 -1.5z"/></g>';
+    s += '</svg>';
+    return s;
+  }
+
+  /* ---------- ICONS (ICO_xxx) ---------- */
+  var ICON = {
+    coin: '<svg viewBox="0 0 24 24" data-asset="ICO_001"><circle cx="12" cy="12" r="10" fill="#FFC93C" stroke="#B7791F" stroke-width="2"/><text x="12" y="16.5" text-anchor="middle" font-size="12" font-weight="900" fill="#B7791F">$</text></svg>',
+    star: '<svg viewBox="0 0 24 24" data-asset="ICO_002"><path d="M12 2 L15 9 L22 9.5 L16.5 14 L18.5 21.5 L12 17.5 L5.5 21.5 L7.5 14 L2 9.5 L9 9 Z" fill="#FFD23F" stroke="#C98C00" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    starEmpty: '<svg viewBox="0 0 24 24" data-asset="ICO_003"><path d="M12 2 L15 9 L22 9.5 L16.5 14 L18.5 21.5 L12 17.5 L5.5 21.5 L7.5 14 L2 9.5 L9 9 Z" fill="#3A3355" stroke="#6E6690" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" data-asset="ICO_004"><circle cx="12" cy="12" r="10" fill="#fff" stroke="#2A2338" stroke-width="2"/><path d="M12 6 V12 L16 14" stroke="#2A2338" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+    flame: '<svg viewBox="0 0 24 24" data-asset="ICO_005"><path d="M12 2 C14 7 19 9 18 15 C17 20 13 22 12 22 C8 22 5 19 6 14 C7 10 10 9 10 5 C11 7 12 8 12 2Z" fill="#FF7A1A" stroke="#B5400B" stroke-width="1.2"/><path d="M12 12 C13 15 15 16 14 19 C13 21 11 21 10 19 C9 17 11 15 12 12Z" fill="#FFD166"/></svg>',
+    flask: '<svg viewBox="0 0 24 24" data-asset="ICO_006"><path d="M9 2 H15 V8 L20 19 Q21 22 18 22 H6 Q3 22 4 19 L9 8 Z" fill="#E8F7FF" stroke="#2A2338" stroke-width="1.5"/><path d="M6.5 16 H17.5 L19 19.5 Q19.4 21 18 21 H6 Q4.6 21 5 19.5Z" fill="#7BE36B"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" data-asset="ICO_007"><rect x="6" y="4" width="4" height="16" rx="1.5" fill="currentColor"/><rect x="14" y="4" width="4" height="16" rx="1.5" fill="currentColor"/></svg>',
+    soundOn: '<svg viewBox="0 0 24 24" data-asset="ICO_008"><path d="M4 9 H8 L13 5 V19 L8 15 H4 Z" fill="currentColor"/><path d="M16 8 Q19 12 16 16 M18.5 5.5 Q23 12 18.5 18.5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+    soundOff: '<svg viewBox="0 0 24 24" data-asset="ICO_009"><path d="M4 9 H8 L13 5 V19 L8 15 H4 Z" fill="currentColor"/><path d="M16 9 L22 15 M22 9 L16 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    check: '<svg viewBox="0 0 24 24" data-asset="ICO_010"><circle cx="12" cy="12" r="10" fill="#2EC27E"/><path d="M7 12.5 L10.5 16 L17 8.5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    cross: '<svg viewBox="0 0 24 24" data-asset="ICO_011"><circle cx="12" cy="12" r="10" fill="#E5383B"/><path d="M8 8 L16 16 M16 8 L8 16" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>',
+    MOD_001: '<svg viewBox="0 0 24 24" data-asset="ICO_012"><circle cx="12" cy="12" r="10" fill="#4FB3FF"/><path d="M5 13 Q8.5 9 12 13 T19 13" stroke="#fff" stroke-width="2.2" fill="none"/><circle cx="9" cy="8" r="1.6" fill="#fff"/><circle cx="15" cy="7" r="1.2" fill="#fff"/></svg>',
+    MOD_002: '<svg viewBox="0 0 24 24" data-asset="ICO_013"><circle cx="12" cy="12" r="10" fill="#9BE7C4"/><path d="M12 5 C16 8 17 12 12 19 C7 12 8 8 12 5Z" fill="#fff"/></svg>',
+    MOD_003: '<svg viewBox="0 0 24 24" data-asset="ICO_014"><circle cx="12" cy="12" r="10" fill="#7B2FF7"/><path d="M12 4 L14 10 L20 12 L14 14 L12 20 L10 14 L4 12 L10 10 Z" fill="#fff"/></svg>',
+    DRY_001: '<svg viewBox="0 0 24 24" data-asset="ICO_015"><circle cx="12" cy="12" r="10" fill="#FFD166"/><path d="M7 15 Q9 12 7 9 M12 15 Q14 12 12 9 M17 15 Q19 12 17 9" stroke="#B5400B" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
+    DRY_002: '<svg viewBox="0 0 24 24" data-asset="ICO_016"><circle cx="12" cy="12" r="10" fill="#FF6B35"/><path d="M7 16 Q10 12 7 7 M12 16 Q15 12 12 7 M17 16 Q20 12 17 7" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+    TOOL_001: '<svg viewBox="0 0 48 48" data-asset="PRP_004"><rect x="20" y="4" width="8" height="22" rx="4" fill="#B07A4A" stroke="#5A3A1E" stroke-width="2"/><rect x="8" y="24" width="32" height="10" rx="4" fill="#E9B872" stroke="#5A3A1E" stroke-width="2"/><path d="M11 34 v9 M15 34 v10 M19 34 v9 M23 34 v10 M27 34 v9 M31 34 v10 M35 34 v9" stroke="#3D8BFF" stroke-width="2.4" stroke-linecap="round"/></svg>',
+    TOOL_002: '<svg viewBox="0 0 48 48" data-asset="PRP_005"><rect x="19" y="3" width="10" height="7" rx="2" fill="#E5383B" stroke="#2A2338" stroke-width="2"/><path d="M14 12 H34 L36 42 Q36 45 33 45 H15 Q12 45 12 42 Z" fill="#E8FFF0" stroke="#2A2338" stroke-width="2"/><path d="M13 26 H35 L36 42 Q36 44 33 44 H15 Q12 44 12 42 Z" fill="#7BE36B"/><rect x="16" y="16" width="16" height="7" rx="2" fill="#fff" stroke="#2A2338" stroke-width="1.2"/><circle cx="20" cy="34" r="2" fill="#fff" opacity=".8"/></svg>',
+    TOOL_003: '<svg viewBox="0 0 48 48" data-asset="PRP_006"><path d="M10 20 Q24 2 38 20 Z" fill="#FF9F43" stroke="#2A2338" stroke-width="2"/><circle cx="24" cy="22" r="6" fill="#FFF3B0" stroke="#F4B400" stroke-width="2"/><rect x="22" y="22" width="4" height="18" fill="#6E6690"/><rect x="12" y="40" width="24" height="5" rx="2.5" fill="#3A3355"/><path d="M14 28 l-4 4 M34 28 l4 4 M24 30 v4" stroke="#FFB703" stroke-width="2" stroke-linecap="round"/></svg>',
+    bell: '<svg viewBox="0 0 48 48" data-asset="PRP_008"><circle cx="24" cy="8" r="3" fill="#C98C00"/><path d="M8 36 Q8 12 24 11 Q40 12 40 36 Z" fill="#FFD23F" stroke="#8A5A00" stroke-width="2"/><rect x="4" y="36" width="40" height="6" rx="3" fill="#8A5A00"/></svg>',
+    basket: '<svg viewBox="0 0 64 40" data-asset="PRP_001"><path d="M4 10 H60 L54 38 H10 Z" fill="#D9A066" stroke="#7A4F2A" stroke-width="2"/><path d="M14 10 L18 38 M26 10 L28 38 M38 10 L36 38 M50 10 L46 38 M7 22 H57" stroke="#7A4F2A" stroke-width="1.6"/></svg>'
+  };
+  function stainIcon(sid, size) {
+    var c = { STN_001: '#6B4226', STN_002: '#2B2B2B', STN_003: '#7BE36B', STN_004: '#BFEFFF', STN_005: '#2A1640' }[sid];
+    var ring = { STN_001: '#3E2412', STN_002: '#FF7A1A', STN_003: '#2E9E3A', STN_004: '#5FA8D3', STN_005: '#B388FF' }[sid];
+    var asset = 'ICO_0' + (16 + parseInt(sid.slice(4), 10));
+    return '<svg viewBox="0 0 24 24" width="' + (size || 20) + '" height="' + (size || 20) + '" data-asset="' + asset + '"><path d="M12 3 C16 3 20 6 19 11 C21 14 19 20 13 20 C8 21 4 18 5 13 C3 9 7 3 12 3Z" fill="' + c + '" stroke="' + ring + '" stroke-width="2"/></svg>';
+  }
+  function heatPips(n, max) {
+    var s = '<span class="pips">';
+    for (var i = 1; i <= (max || 3); i++) s += '<i class="' + (i <= n ? 'on' : '') + '"></i>';
+    return s + '</span>';
+  }
+
+  window.ART = { character: character, garment: garment, icon: ICON, stainIcon: stainIcon, heatPips: heatPips, uid: uid };
+})();
+
+</script>
+<script>
+/* Audio Manager (SFX_001..SFX_010) - synthesized with WebAudio, no files needed. */
+(function () {
+  'use strict';
+  var ctx = null, enabled = true;
+  function ac() {
+    if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ctx = null; } }
+    if (ctx && ctx.state === 'suspended') { try { ctx.resume(); } catch (e) { /* ignore */ } }
+    return ctx;
+  }
+  function tone(freq, dur, type, vol, delay, slide) {
+    if (!enabled) return;
+    var c = ac(); if (!c) return;
+    var t = c.currentTime + (delay || 0);
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.15, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  var SFX = {
+    click: function () { tone(660, 0.06, 'triangle', 0.08); },                          // SFX_001
+    pick: function () { tone(520, 0.08, 'sine', 0.1, 0, 780); },                       // SFX_002
+    drop: function () { tone(300, 0.1, 'sine', 0.12, 0, 180); },                       // SFX_003
+    error: function () { tone(160, 0.18, 'square', 0.07); tone(120, 0.2, 'square', 0.07, 0.12); }, // SFX_004
+    done: function () { tone(880, 0.12, 'sine', 0.12); tone(1320, 0.18, 'sine', 0.1, 0.1); },      // SFX_005
+    coin: function () { tone(988, 0.08, 'square', 0.06); tone(1319, 0.16, 'square', 0.06, 0.07); }, // SFX_006
+    arrive: function () { tone(1046, 0.3, 'sine', 0.08); tone(1318, 0.4, 'sine', 0.06, 0.05); },    // SFX_007
+    angry: function () { tone(220, 0.3, 'sawtooth', 0.06, 0, 110); },                  // SFX_008
+    start: function () { tone(330, 0.2, 'triangle', 0.08, 0, 520); },                  // SFX_009
+    fanfare: function () { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.25, 'triangle', 0.1, i * 0.12); }); } // SFX_010
+  };
+  window.AUDIO = {
+    play: function (n) { try { if (SFX[n]) SFX[n](); } catch (e) { /* ignore */ } },
+    setEnabled: function (v) { enabled = !!v; if (v) ac(); },
+    isEnabled: function () { return enabled; },
+    unlock: function () { if (enabled) ac(); }
+  };
+})();
+
+</script>
+<script>
+/* MONSTER LAUNDRY - Web Playable Prototype v0.9.0
+   Modules (see Sheet 09 Prototype Specification): SaveSystem, Layout/Scale, GameState, CustomerSystem,
+   OrderManager, GarmentSystem, MachineSystem (Station/Washer/Dryer/Delivery), InputSystem (drag & drop),
+   ScoringSystem, DaySystem, Tutorial, UIManager, FX. */
+(function () {
+  'use strict';
+  var D = window.GAME_DATA, ART = window.ART, AU = window.AUDIO;
+  var BY = {};
+  ['customers', 'garments', 'stains', 'tools', 'washModes', 'dryModes', 'orderTemplates', 'days'].forEach(function (k) { D[k].forEach(function (o) { BY[o.id] = o; }); });
+  var R = D.rules;
+  var ORDER_COLORS = ['#FF5D8F', '#2EC4B6', '#FFB703', '#7B2FF7', '#3D8BFF', '#FF8C42', '#2EC27E', '#E5383B', '#8E6CFF'];
+  var STATE_LABEL = { DIRTY: 'DIRTY', PRE_TREATED: 'PRE-TREATED', WASHING: 'WASHING', CLEAN: 'CLEAN · WET', DRYING: 'DRYING', READY: 'READY', DAMAGED: 'DAMAGED' };
+
+  function $(id) { return document.getElementById(id); }
+  function mk(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function fmtTime(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function money(n) { return (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)); }
+
+  /* ================= SAVE SYSTEM (LocalStorage) ================= */
+  var SAVE_KEY = 'monsterLaundry.save.v1';
+  function defaultSave() { return { version: D.version, currentDay: 1, unlockedDay: 1, best: {}, dayStars: {}, money: 0, seen: [], settings: { sound: true }, tutorialDone: false, plays: 0 }; }
+  function loadSave() {
+    try {
+      var raw = window.localStorage.getItem(SAVE_KEY);
+      if (raw) { var s = JSON.parse(raw); var d = defaultSave(); for (var k in s) d[k] = s[k]; return d; }
+    } catch (e) { /* storage blocked */ }
+    return defaultSave();
+  }
+  function writeSave() {
+    var tot = 0; for (var k in save.best) tot += save.best[k];
+    save.money = tot;
+    try { window.localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) { /* ignore */ }
+  }
+  var save = loadSave();
+  AU.setEnabled(save.settings.sound);
+
+  /* ================= LAYOUT / SCALE (16:9 responsive) ================= */
+  var stage = $('stage'), scale = 1;
+  function fit() {
+    var W = window.innerWidth, H = window.innerHeight;
+    scale = Math.min(W / 1600, H / 900);
+    var tx = (W - 1600 * scale) / 2, ty = (H - 900 * scale) / 2;
+    stage.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')';
+  }
+  window.addEventListener('resize', fit); fit();
+  function toStage(cx, cy) { var r = stage.getBoundingClientRect(); return { x: (cx - r.left) / scale, y: (cy - r.top) / scale }; }
+  function rectOf(elm) { var r = elm.getBoundingClientRect(), s = stage.getBoundingClientRect(); return { x: (r.left - s.left) / scale, y: (r.top - s.top) / scale, w: r.width / scale, h: r.height / scale }; }
+
+  /* ================= STATIC UI ================= */
+  $('ico-clock').innerHTML = ART.icon.clock; $('ico-coin').innerHTML = ART.icon.coin; $('ico-star').innerHTML = ART.icon.star;
+  $('ico-bell').innerHTML = ART.icon.bell; $('btn-pause').innerHTML = ART.icon.pause; $('ver').textContent = D.version;
+  [['ico-clock'], ['ico-coin'], ['ico-star']].forEach(function (a) { var s = $(a[0]).querySelector('svg'); s.setAttribute('width', 26); s.setAttribute('height', 26); });
+  function refreshSoundBtn() { $('btn-sound').innerHTML = save.settings.sound ? ART.icon.soundOn : ART.icon.soundOff; $('pause-sound').textContent = save.settings.sound ? 'ON' : 'OFF'; }
+  refreshSoundBtn();
+  function toggleSound() { save.settings.sound = !save.settings.sound; AU.setEnabled(save.settings.sound); writeSave(); refreshSoundBtn(); AU.play('click'); }
+  $('btn-sound').onclick = toggleSound; $('pause-sound').onclick = toggleSound;
+
+  // Basket slots
+  var basketSlots = [];
+  for (var bi = 0; bi < R.basketSlots; bi++) { var bs = mk('div', 'bslot'); $('basket-slots').appendChild(bs); basketSlots.push(bs); }
+
+  /* ================= MACHINES (DOM) ================= */
+  var M = {};
+  function buildWasher(key, name, kind, asset, ui) {
+    var e = mk('div', 'machine ' + kind);
+    e.id = 'm-' + key; e.dataset.zone = key; e.dataset.state = 'IDLE'; e.dataset.asset = asset; e.dataset.ui = ui;
+    e.innerHTML = '<div class="m-label">' + name + ' <span class="m-state">IDLE</span></div>' +
+      '<div class="m-body">' + (kind === 'dryer' ? '<div class="heatwave"><i style="left:8px"></i><i style="left:27px;animation-delay:.3s"></i><i style="left:46px;animation-delay:.6s"></i></div>' : '') +
+      '<div class="m-panel"><div class="m-dial"></div><div class="m-display">--</div><div class="m-light"></div></div>' +
+      '<div class="m-door" data-asset="' + (kind === 'dryer' ? 'MCH_003_DOOR' : 'MCH_002_DOOR') + '"><div class="m-drum"><div class="m-water"></div>' +
+      '<div class="bubbles"><i style="left:20%"></i><i style="left:45%;animation-delay:.4s"></i><i style="left:70%;animation-delay:.8s"></i><i style="left:32%;animation-delay:1.1s"></i></div>' +
+      '<div class="m-slot"></div></div></div></div>' +
+      '<div class="m-progress" data-ui="UI_041"><i></i></div><div class="m-hint"></div>';
+    $('workzone').appendChild(e);
+    return { key: key, kind: kind, name: name, el: e, state: 'IDLE', g: null, t: 0, dur: 0, job: null, slot: e.querySelector('.m-slot') };
+  }
+  (function buildStation() {
+    var e = mk('div', 'machine station');
+    e.id = 'm-station'; e.dataset.zone = 'station'; e.dataset.state = 'IDLE'; e.dataset.asset = 'MCH_001'; e.dataset.ui = 'UI_030';
+    var tools = D.tools.map(function (t) {
+      return '<button class="tool-btn" data-tool="' + t.id + '" disabled data-ui="UI_031">' + ART.icon[t.id] + '<span>' + t.name + '</span><small>' + (t.cost ? '$' + t.cost + ' · ' : 'free · ') + t.time + 's</small></button>';
+    }).join('');
+    e.innerHTML = '<div class="m-label">CLEANING STATION <span class="m-state">IDLE</span></div>' +
+      '<div class="st-rack" data-asset="PRP_003">' + tools + '</div>' +
+      '<div class="st-table"><div class="st-fx"><i style="left:30%;top:40%"></i><i style="left:55%;top:55%;animation-delay:.3s"></i><i style="left:45%;top:30%;animation-delay:.6s"></i><i style="left:65%;top:38%;animation-delay:.45s"></i></div><div class="m-slot"></div></div>' +
+      '<div class="st-legs"><i></i><i></i></div>' +
+      '<div class="m-progress" data-ui="UI_032"><i></i></div><div class="m-hint"></div>';
+    $('workzone').appendChild(e);
+    M.station = { key: 'station', kind: 'station', name: 'Cleaning Station', el: e, state: 'IDLE', g: null, t: 0, dur: 0, job: null, slot: e.querySelector('.m-slot') };
+    e.querySelectorAll('.tool-btn').forEach(function (b) { b.addEventListener('click', function () { chooseTool(b.dataset.tool); }); });
+  })();
+  M['washer-0'] = buildWasher('washer-0', 'WASHER A', 'washer', 'MCH_002', 'UI_040');
+  M['washer-1'] = buildWasher('washer-1', 'WASHER B', 'washer', 'MCH_002', 'UI_040');
+  M.dryer = buildWasher('dryer', 'DRYER', 'dryer', 'MCH_003', 'UI_043');
+  M.delivery = { key: 'delivery', kind: 'delivery', name: 'Delivery Counter', el: $('delivery'), state: 'IDLE', g: null, t: 0, dur: 0, job: null, slot: $('delivery').querySelector('.m-slot') };
+  var MACHINE_KEYS = ['station', 'washer-0', 'washer-1', 'dryer', 'delivery'];
+
+  // click on errored washer = repair
+  ['washer-0', 'washer-1'].forEach(function (k) {
+    M[k].el.addEventListener('click', function (ev) {
+      var m = M[k];
+      if (m.state === 'ERROR' && !m.repairing && G && !G.paused) { m.repairing = true; m.t = 0; m.dur = R.washerFixTime; AU.play('click'); updateMachine(m); }
+      else if (m.state === 'IDLE' && m.g && !m.el.querySelector('.m-picker') && !ev.target.closest('.gcard')) openPicker(m);
+      else if (m.state === 'COMPLETE' && m.g && (m.g.state === 'DIRTY' || m.g.state === 'PRE_TREATED') && !ev.target.closest('.gcard')) { m.msg = ''; setMState(m, 'IDLE'); openPicker(m); }
+    });
+  });
+  M.dryer.el.addEventListener('click', function (ev) { var m = M.dryer; if (m.state === 'IDLE' && m.g && !m.el.querySelector('.m-picker') && !ev.target.closest('.gcard')) openPicker(m); });
+
+  function setMState(m, st) {
+    m.state = st; m.el.dataset.state = st;
+    var lab = m.el.querySelector('.m-state'); if (lab) lab.textContent = st;
+    updateMachine(m);
+  }
+  function updateMachine(m) {
+    var hint = '', disp = '--', prog = 0;
+    var p = m.el.querySelector('.m-progress i');
+    if (m.state === 'WORKING') { prog = m.t / m.dur; disp = fmtTime(m.dur - m.t); }
+    if (m.kind === 'station') {
+      var busy = m.state === 'WORKING';
+      m.el.querySelectorAll('.tool-btn').forEach(function (b) { b.disabled = !(m.g && m.state === 'IDLE'); });
+      m.el.classList.toggle('choose', !!(m.g && m.state === 'IDLE'));
+      if (m.state === 'IDLE') hint = m.g ? 'Pick a tool from the rack ↑' : 'Drop a dirty garment here to pre-treat.';
+      else if (busy) hint = { TOOL_001: 'Scrubbing mud…', TOOL_002: 'Dissolving slime…', TOOL_003: 'Thawing ice…' }[m.job] || 'Working…';
+      else if (m.state === 'COMPLETE') hint = m.msg || 'Done! Drag it to a washer.';
+      else if (m.state === 'ERROR') hint = m.msg || 'Wrong tool!';
+      var fx = m.el.querySelector('.st-fx'); fx.className = 'st-fx fx-' + (m.job || '');
+    } else if (m.kind === 'washer' || m.kind === 'dryer') {
+      if (m.state === 'IDLE') hint = m.g ? (m.msg || 'Choose a program.') : (m.kind === 'washer' ? 'Drop a garment, then choose a wash mode.' : 'Drop a CLEAN (wet) garment to dry it.');
+      else if (m.state === 'WORKING') hint = (m.kind === 'washer' ? 'Washing · ' : 'Drying · ') + BY[m.job].name;
+      else if (m.state === 'COMPLETE') { hint = m.msg || 'Done!'; disp = 'END'; prog = 1; }
+      else if (m.state === 'ERROR') {
+        disp = 'ERR';
+        if (m.repairing) { hint = 'Repairing…'; prog = m.t / m.dur; } else hint = m.msg || 'Error! Click to repair.';
+      }
+    } else if (m.kind === 'delivery') {
+      if (m.state === 'IDLE') hint = 'Drag a READY garment here to hand it back.';
+      else if (m.state === 'WORKING') hint = 'Wrapping order…';
+      else if (m.state === 'COMPLETE') hint = m.msg || 'Delivered!';
+      else if (m.state === 'ERROR') hint = m.msg || 'Not ready!';
+    }
+    var h = m.el.querySelector('.m-hint'); if (h && h.textContent !== hint) h.textContent = hint;
+    var d = m.el.querySelector('.m-display'); if (d && d.textContent !== disp) d.textContent = disp;
+    if (p) p.style.width = Math.min(100, prog * 100) + '%';
+  }
+
+  /* ================= GAME STATE ================= */
+  var G = null;
+  function resetMachines() {
+    MACHINE_KEYS.forEach(function (k) {
+      var m = M[k]; m.g = null; m.t = 0; m.dur = 0; m.job = null; m.msg = ''; m.repairing = false; m.errT = 0;
+      m.slot.innerHTML = ''; closePicker(m); setMState(m, 'IDLE');
+    });
+  }
+  function newRun(dayNum) {
+    var day = D.days[dayNum - 1];
+    cancelDrag();
+    $('queue').querySelectorAll('.spot').forEach(function (s) { s.innerHTML = ''; });
+    basketSlots.forEach(function (s) { s.innerHTML = ''; });
+    $('fx-layer').innerHTML = ''; $('toast').innerHTML = '';
+    G = {
+      dayNum: dayNum, day: day, elapsed: 0, running: false, paused: false, ended: false, clockFrozen: false,
+      pending: day.orders.map(function (tid, i) { return { tid: tid, at: day.firstSpawn + i * day.interval, n: i + 1 }; }),
+      spots: [null, null, null], orders: [], basket: basketSlots.map(function () { return null; }),
+      revenue: 0, costs: 0, stars: 0, completed: 0, failed: 0, total: day.orders.length, selected: null, endTimer: 0, elapsedReal: 0,
+      tutorial: (dayNum === 1 && !save.tutorialDone) ? { step: -1 } : null
+    };
+    resetMachines();
+    renderOrders(); updateHUD();
+  }
+
+  /* ================= CUSTOMER SYSTEM ================= */
+  function spawnCustomer(p) {
+    var spot = G.spots.indexOf(null); if (spot < 0) return false;
+    var tpl = BY[p.tid], c = BY[tpl.customer];
+    var pat = c.patience * G.day.patienceMult;
+    var o = {
+      id: 'ORD-D' + G.dayNum + '-' + ('0' + p.n).slice(-2), n: p.n, tpl: tpl, c: c, gdef: BY[tpl.garment], stain: BY[tpl.stain],
+      patience: pat, patienceMax: pat, received: false, done: false, failed: false, mistakes: 0, spot: spot,
+      color: ORDER_COLORS[(p.n - 1) % ORDER_COLORS.length], expr: '', lockUntil: 0, g: null
+    };
+    G.spots[spot] = o; G.orders.push(o);
+    var e = mk('div', 'customer new idle'); e.dataset.asset = c.assetId; e.dataset.ui = 'UI_021';
+    e.innerHTML = '<div class="bubble" data-ui="UI_022"></div><div class="cs"></div><div class="tag">' + c.name + '</div><div class="patience" data-ui="UI_023"><i></i></div>';
+    o.el = e; e._o = o;
+    $('spot-' + spot).appendChild(e);
+    setBubble(o);
+    setExpr(o, 'surprised', 1.2);
+    say(o, c.lines.greet);
+    e.addEventListener('click', function () { receiveOrder(o); });
+    AU.play('arrive');
+    if (save.seen.indexOf(c.id) < 0) { save.seen.push(c.id); writeSave(); }
+    tutEvent('arrive');
+    return true;
+  }
+  function setBubble(o) {
+    var b = o.el.querySelector('.bubble');
+    if (!o.received) {
+      b.className = 'bubble';
+      b.innerHTML = '<span class="excl">!</span><span class="gmini">' + ART.garment(o.gdef.id, o.stain.id, { color: o.gdef.color }) + '</span>' + ART.stainIcon(o.stain.id, 22);
+    } else {
+      b.className = 'bubble ticket';
+      b.innerHTML = '<span class="otag" style="background:' + o.color + '">#' + o.n + '</span>&nbsp;' + o.gdef.name;
+    }
+  }
+  function setExpr(o, expr, lockSec) {
+    if (lockSec) o.lockUntil = G.elapsedReal + lockSec;
+    if (o.expr === expr) return;
+    o.expr = expr;
+    var e = o.el;
+    e.querySelector('.cs').innerHTML = ART.character(o.c.id, expr);
+    e.classList.remove('expr-idle', 'expr-waiting', 'expr-happy', 'expr-angry', 'expr-sad', 'expr-surprised', 'idle');
+    e.classList.add('expr-' + expr);
+    if (expr === 'idle') e.classList.add('idle');
+  }
+  function say(o, text) {
+    var old = o.el.querySelector('.say'); if (old) old.remove();
+    var s = mk('div', 'say'); s.textContent = text; o.el.appendChild(s);
+    setTimeout(function () { if (s.parentNode) s.remove(); }, 2700);
+  }
+  function customerLeave(o) {
+    G.spots[o.spot] = null;
+    o.el.classList.add('leaving');
+    var e = o.el; setTimeout(function () { if (e.parentNode) e.remove(); }, 950);
+  }
+
+  /* ================= ORDER MANAGER ================= */
+  function receiveOrder(o) {
+    if (!G || G.paused || o.received || o.done || o.failed) { if (o.received) selectOrder(o); return; }
+    if (G.tutorial && G.tutorial.step >= 0 && G.tutorial.step !== 0) return;
+    var slot = G.basket.indexOf(null);
+    if (slot < 0) { toast('Laundry Basket is full!', 'err'); AU.play('error'); return; }
+    o.received = true; o.el.classList.remove('new');
+    var g = createGarment(o);
+    placeInBasket(g, slot);
+    setBubble(o);
+    setExpr(o, 'happy', 1);
+    AU.play('pick');
+    floatText(rectOf(o.el), 'Order #' + o.n, 'info');
+    selectOrder(o);
+    tutEvent('receive');
+  }
+  function selectOrder(o) {
+    G.selected = o;
+    G.orders.forEach(function (x) { if (x.g && x.g.el) x.g.el.classList.toggle('selected', x === o); });
+    renderOrders();
+  }
+  function heatTol(g) { return g.stain.heatCap ? Math.min(g.def.heatRes, g.stain.heatCap) : g.def.heatRes; }
+  function renderOrders() {
+    var row = $('ticket-row');
+    if (!G) { row.innerHTML = ''; $('detail').innerHTML = ''; return; }
+    var act = G.orders.filter(function (o) { return o.received && !o.done && !o.failed; });
+    row.innerHTML = act.length ? '' : '<span style="color:#9C95C9;font-size:13px">No active orders</span>';
+    act.forEach(function (o) {
+      var c = mk('button', 'tchip' + (G.selected === o ? ' sel' : ''), '<i style="background:' + o.color + '"></i>#' + o.n + ' ' + o.gdef.name);
+      c.dataset.ui = 'UI_061';
+      c.onclick = function () { selectOrder(o); AU.play('click'); };
+      row.appendChild(c);
+    });
+    var o = G.selected, det = $('detail');
+    if (!o || o.done || o.failed || !o.g) { det.innerHTML = '<div id="detail-empty" style="grid-column:1/-1">Click a customer to take an order.<br>Click a garment to inspect it.</div>'; return; }
+    var g = o.g, tol = heatTol(g), st = g.state;
+    var pre = o.stain.pretreat ? BY[o.stain.pretreat] : null;
+    var washDone = ['CLEAN', 'DRYING', 'READY'].indexOf(st) >= 0, dryDone = st === 'READY';
+    function step(lbl, cls) { return '<span class="' + cls + '">' + lbl + '</span>'; }
+    var steps = step('RECEIVE', 'done') +
+      step(pre ? 'PRE-TREAT' : 'NO PRE-TREAT', pre ? (g.pretreated ? 'done' : (st === 'DAMAGED' ? 'bad' : 'now')) : 'done') +
+      step('WASH', st === 'DAMAGED' && !washDone ? 'bad' : washDone ? 'done' : st === 'WASHING' ? 'now' : '') +
+      step('DRY', dryDone ? 'done' : st === 'DRYING' ? 'now' : '') +
+      step('DELIVER', (st === 'READY' || st === 'DAMAGED') ? 'now' : '');
+    det.innerHTML =
+      '<div class="dpic" data-ui="UI_063">' + ART.garment(g.def.id, g.stain.id, svgOpts(g)) + '</div>' +
+      '<div><h3>#' + o.n + ' · ' + g.def.name + '</h3><div class="meta">' + o.c.name + ' · ' + g.def.material + ' · ' + o.id + '</div>' +
+      '<div class="row"><b>Stain</b>' + ART.stainIcon(o.stain.id, 18) + ' ' + o.stain.name + (g.stillDirty ? ' <span class="gstate DAMAGED">STILL DIRTY</span>' : '') + '</div>' +
+      '<div class="row"><b>Max heat</b>' + ART.heatPips(tol) + (o.stain.heatCap ? ' <small style="color:#FF9A9A">(burned!)</small>' : '') + '</div>' +
+      '<div class="row"><b>Chem res.</b>' + ART.heatPips(g.def.chemRes) + '</div>' +
+      '<div class="row"><b>Patience</b><span id="det-pat">' + Math.ceil(o.patience) + 's</span></div></div>' +
+      '<div class="rule" data-ui="UI_064"><b>' + o.stain.name + ':</b> ' + o.stain.method + '. <span style="color:#C9C3EE">Care label: max heat ' + tol + ' (Gentle/Low = 1, Normal/High = 2, Deep = 3).</span></div>' +
+      '<div class="steps" data-ui="UI_065">' + steps + '</div>';
+  }
+
+  /* ================= GARMENT SYSTEM ================= */
+  function createGarment(o) {
+    var g = { id: o.id + '-G', order: o, def: o.gdef, stain: o.stain, state: 'DIRTY', pretreated: false, frozen: o.stain.id === 'STN_004', stillDirty: false, loc: null };
+    var e = mk('div', 'gcard'); e._g = g; g.el = e; e.dataset.asset = g.def.assetId;
+    o.g = g; renderGarment(g);
+    return g;
+  }
+  function svgOpts(g) {
+    var lvl = 1;
+    if (g.state === 'PRE_TREATED') lvl = 0.4;
+    if (['CLEAN', 'DRYING', 'READY'].indexOf(g.state) >= 0) lvl = 0;
+    if (g.state === 'WASHING') lvl = g.pretreated ? 0.4 : 1;
+    if (g.state === 'DAMAGED') lvl = g.cleaned ? 0 : 0.6;
+    return { color: g.def.color, stainLevel: lvl, wet: g.state === 'CLEAN', damaged: g.state === 'DAMAGED', ready: g.state === 'READY', frozen: g.frozen, seed: g.order.n * 97 + 13 };
+  }
+  function renderGarment(g) {
+    g.el.innerHTML = ART.garment(g.def.id, g.stain.id, svgOpts(g)) +
+      '<div class="ginfo"><span class="otag" style="background:' + g.order.color + '">#' + g.order.n + ' ' + g.order.c.name.split(' ')[0] + '</span><span class="gname">' + g.def.name + '</span>' +
+      '<span class="gstate ' + g.state + '">' + (g.stillDirty && g.state !== 'DAMAGED' ? 'STILL DIRTY' : STATE_LABEL[g.state]) + '</span></div>' +
+      (g.state === 'READY' ? '<span class="flag">' + ART.icon.check + '</span>' : g.state === 'DAMAGED' ? '<span class="flag">' + ART.icon.cross + '</span>' : '');
+    g.el.classList.toggle('selected', G && G.selected === g.order);
+    if (G && G.selected === g.order) renderOrders();
+  }
+  function setGState(g, st) { g.state = st; renderGarment(g); }
+  function detach(g) {
+    var L = g.loc; if (!L) return;
+    if (L.type === 'basket') G.basket[L.slot] = null;
+    else { var m = M[L.type]; m.g = null; m.msg = ''; closePicker(m); if (m.state !== 'WORKING' && m.state !== 'ERROR') setMState(m, 'IDLE'); else updateMachine(m); }
+    g.loc = null;
+  }
+  function placeInBasket(g, slot) {
+    detach(g);
+    if (slot == null) slot = G.basket.indexOf(null);
+    G.basket[slot] = g; g.loc = { type: 'basket', slot: slot };
+    basketSlots[slot].appendChild(g.el);
+  }
+  function placeInMachine(g, m) {
+    detach(g);
+    m.g = g; g.loc = { type: m.key };
+    m.slot.appendChild(g.el);
+  }
+  function removeGarment(g) {
+    if (drag && drag.g === g) cancelDrag();
+    var L = g.loc;
+    if (L && L.type !== 'basket') { var m = M[L.type]; m.job = null; m.t = 0; m.repairing = false; }
+    detach(g);
+    if (L && L.type !== 'basket') { var m2 = M[L.type]; if (m2.state !== 'IDLE') setMState(m2, 'IDLE'); }
+    if (g.el.parentNode) g.el.remove();
+  }
+
+  /* ================= MACHINE SYSTEM ================= */
+  function canDrop(zone, g) {
+    var st = g.state;
+    if (g.loc && g.loc.type === zone) return { ok: false, same: true };
+    if (zone === 'basket') {
+      if (G.basket.indexOf(null) < 0) return { ok: false, reason: 'Basket is full' };
+      return { ok: true };
+    }
+    var m = M[zone];
+    if (m.g) return { ok: false, reason: m.name + ' is busy' };
+    if (m.state === 'ERROR') return { ok: false, reason: m.name + ' is jammed - click it to repair' };
+    if (m.state === 'WORKING') return { ok: false, reason: m.name + ' is busy' };
+    if (zone === 'station') {
+      if (st === 'DAMAGED') return { ok: false, reason: 'Damaged clothes can only be delivered' };
+      if (st !== 'DIRTY' && st !== 'PRE_TREATED') return { ok: false, reason: 'Already clean - no pre-treat needed' };
+      return { ok: true };
+    }
+    if (m.kind === 'washer') {
+      if (st === 'DAMAGED') return { ok: false, reason: 'Damaged clothes can only be delivered' };
+      if (st !== 'DIRTY' && st !== 'PRE_TREATED') return { ok: false, reason: 'Already washed' };
+      return { ok: true };
+    }
+    if (zone === 'dryer') {
+      if (st === 'CLEAN') return { ok: true };
+      if (st === 'READY') return { ok: false, reason: 'Already dry - deliver it!' };
+      if (st === 'DAMAGED') return { ok: false, reason: 'Damaged clothes can only be delivered' };
+      return { ok: false, reason: 'Wash it first! Only CLEAN (wet) clothes go in the dryer' };
+    }
+    if (zone === 'delivery') {
+      if (st === 'READY' || st === 'DAMAGED') return { ok: true };
+      if (st === 'CLEAN') return { ok: false, reason: 'Still wet - dry it first!' };
+      return { ok: false, reason: 'Not clean yet - customers want READY clothes' };
+    }
+    return { ok: false };
+  }
+  function dropOn(zone, g) {
+    AU.play('drop');
+    if (zone === 'basket') { placeInBasket(g); return; }
+    var m = M[zone];
+    placeInMachine(g, m);
+    m.msg = '';
+    if (zone === 'station') { setMState(m, 'IDLE'); tutEvent('drop-station'); }
+    else if (m.kind === 'washer' || m.kind === 'dryer') { setMState(m, 'IDLE'); openPicker(m); }
+    else if (zone === 'delivery') { m.job = 'deliver'; m.t = 0; m.dur = R.deliveryTime; setMState(m, 'WORKING'); }
+    sparkAt(rectOf(m.el), 5, '#7CF0B5');
+  }
+  function openPicker(m) {
+    closePicker(m);
+    var list = m.kind === 'washer' ? D.washModes : D.dryModes;
+    var p = mk('div', 'm-picker'); p.dataset.ui = m.kind === 'washer' ? 'UI_042' : 'UI_044';
+    var html = '<h4>' + (m.kind === 'washer' ? 'Choose wash mode' : 'Choose dryer heat') + '</h4>';
+    list.forEach(function (md) {
+      html += '<button class="pick-btn" data-mode="' + md.id + '">' + ART.icon[md.id] + '<span><b>' + md.name + '</b><small>Heat ' + ART.heatPips(md.heat) + ' · ' + md.time + 's' + (md.effect ? ' · Clean ' + md.effect + '/3' : '') + '</small></span><span class="cost">$' + md.cost + '</span></button>';
+    });
+    html += '<button class="pick-cancel">Cancel · take it out</button>';
+    p.innerHTML = html;
+    p.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+    p.querySelectorAll('.pick-btn').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); startProgram(m, b.dataset.mode); }); });
+    p.querySelector('.pick-cancel').addEventListener('click', function (e) {
+      e.stopPropagation(); closePicker(m);
+      if (m.g && G.basket.indexOf(null) >= 0) placeInBasket(m.g); else { m.msg = 'Click the machine to choose a program.'; updateMachine(m); }
+    });
+    m.el.appendChild(p);
+  }
+  function closePicker(m) { var p = m.el.querySelector('.m-picker'); if (p) p.remove(); }
+  function pay(cost, rect) { if (!cost) return; G.costs += cost; floatText(rect, '-$' + cost, 'bad'); updateHUD(); }
+  function chooseTool(tid) {
+    var m = M.station; if (!G || G.paused || !m.g || m.state !== 'IDLE') return;
+    var t = BY[tid];
+    m.job = tid; m.t = 0; m.dur = t.time; m.msg = '';
+    pay(t.cost, rectOf(m.el));
+    AU.play('start');
+    setMState(m, 'WORKING');
+  }
+  function startProgram(m, mid) {
+    if (!G || G.paused || !m.g || m.state !== 'IDLE') return;
+    var md = BY[mid];
+    closePicker(m);
+    m.job = mid; m.t = 0; m.dur = md.time; m.msg = '';
+    pay(md.cost, rectOf(m.el));
+    AU.play('start');
+    if (m.kind === 'washer') {
+      if (m.g.frozen) { m.dur = 1.2; m.jam = true; } else m.jam = false;
+      setGState(m.g, 'WASHING'); tutEvent('wash-start');
+    } else { setGState(m.g, 'DRYING'); tutEvent('dry-start'); }
+    setMState(m, 'WORKING');
+  }
+  function finishJob(m) {
+    var g = m.g, o = g ? g.order : null;
+    if (m.kind === 'station') {
+      var t = BY[m.job], res = resolvePretreat(g, t);
+      m.msg = res.msg;
+      if (res.kind === 'ok') { setMState(m, 'COMPLETE'); AU.play('done'); sparkAt(rectOf(m.el), 10, '#7FE3DA'); tutEvent('pretreat-ok'); }
+      else if (res.kind === 'damaged') { setMState(m, 'COMPLETE'); errorFx(m, res.msg); }
+      else { m.job = null; setMState(m, 'ERROR'); m.errT = 1.6; errorFx(m, res.msg); }
+      return;
+    }
+    if (m.kind === 'washer') {
+      if (m.jam) {
+        m.jam = false; g.order.mistakes++; setGState(g, g.pretreated ? 'PRE_TREATED' : 'DIRTY');
+        m.msg = 'JAMMED by a frozen garment! Click to repair.'; setMState(m, 'ERROR'); errorFx(m, 'Frozen solid! The washer jammed - thaw it first.');
+        return;
+      }
+      var r = resolveWash(g, BY[m.job]); m.msg = r.msg;
+      setMState(m, 'COMPLETE');
+      if (r.kind === 'ok') { AU.play('done'); sparkAt(rectOf(m.el), 10, '#9AD8FF'); } else errorFx(m, r.msg);
+      return;
+    }
+    if (m.kind === 'dryer') {
+      var md = BY[m.job];
+      if (md.heat > heatTol(g)) { g.order.mistakes++; setGState(g, 'DAMAGED'); m.msg = 'Too hot! Fabric shrank & scorched.'; setMState(m, 'COMPLETE'); errorFx(m, m.msg); }
+      else { setGState(g, 'READY'); m.msg = 'Dry & fluffy! Deliver it.'; setMState(m, 'COMPLETE'); AU.play('done'); sparkAt(rectOf(m.el), 12, '#FFD23F'); }
+      return;
+    }
+    if (m.kind === 'delivery') { deliver(o); return; }
+  }
+  function resolvePretreat(g, t) {
+    var o = g.order;
+    if (t.id === 'TOOL_002' && g.def.chemRes < t.chemLevel) { o.mistakes++; setGState(g, 'DAMAGED'); return { kind: 'damaged', msg: 'Solvent bleached the delicate ' + g.def.material + '!' }; }
+    if (t.treats === g.stain.id && !g.pretreated) {
+      g.pretreated = true; if (g.frozen) g.frozen = false; g.stillDirty = false;
+      setGState(g, 'PRE_TREATED');
+      return { kind: 'ok', msg: { TOOL_001: 'Mud scrubbed off! Now wash it.', TOOL_002: 'Slime dissolved! Now wash it.', TOOL_003: 'Thawed! Now wash it.' }[t.id] };
+    }
+    o.mistakes++;
+    if (t.treats === g.stain.id && g.pretreated) return { kind: 'wrong', msg: 'Already pre-treated - wash it!' };
+    if (t.id === 'TOOL_001' && g.frozen) return { kind: 'wrong', msg: 'Too frozen to scrub! Use the Thaw Lamp.' };
+    return { kind: 'wrong', msg: 'No effect on ' + g.stain.name + '! Wrong tool.' };
+  }
+  function resolveWash(g, md) {
+    var o = g.order, s = g.stain;
+    if (md.heat > heatTol(g)) { o.mistakes++; setGState(g, 'DAMAGED'); return { kind: 'bad', msg: 'Too hot for this fabric - DAMAGED!' }; }
+    if ((s.pretreat && !g.pretreated) || md.effect < s.reqEffect) {
+      o.mistakes++; g.stillDirty = true;
+      setGState(g, g.pretreated ? 'PRE_TREATED' : 'DIRTY');
+      var why = (s.pretreat && !g.pretreated) ? 'needs ' + BY[s.pretreat].name + ' first' : 'needs a stronger wash';
+      return { kind: 'bad', msg: 'Still dirty! ' + s.name + ' ' + why + '. Click to re-wash or take it out.' };
+    }
+    g.stillDirty = false; g.cleaned = true; setGState(g, 'CLEAN');
+    return { kind: 'ok', msg: 'Clean! Drag it to the dryer.' };
+  }
+  function errorFx(m, msg) {
+    AU.play('error'); toast(msg, 'err');
+    m.el.classList.remove('shake-err'); void m.el.offsetWidth; m.el.classList.add('shake-err');
+    var r = rectOf(m.el); floatText({ x: r.x, y: r.y + 60, w: r.w, h: 0 }, '✖', 'bad');
+  }
+
+  /* ================= SCORING SYSTEM ================= */
+  function deliver(o) {
+    var m = M.delivery, g = o.g;
+    var damaged = g.state === 'DAMAGED';
+    var used = 1 - o.patience / o.patienceMax, stars, pay;
+    if (damaged) { stars = 1; pay = o.c.reward * R.damagedPayout; }
+    else {
+      stars = 3 - (used > R.starTimeThreshold ? 1 : 0) - (o.mistakes > 0 ? 1 : 0);
+      stars = Math.max(1, stars);
+      pay = o.c.reward * R.starMultiplier[stars] + (stars === 3 ? o.c.reward * R.tip3Star : 0);
+    }
+    pay = Math.round(pay);
+    o.done = true; o.stars = stars; o.pay = pay;
+    G.revenue += pay; G.stars += stars; G.completed++;
+    removeGarment(g);
+    m.msg = damaged ? 'Delivered (damaged)…' : 'Delivered! ' + '★'.repeat(stars);
+    setMState(m, 'COMPLETE'); m.errT = 1.0;
+    var expr = damaged ? 'angry' : stars >= 2 ? 'happy' : 'sad';
+    setExpr(o, expr, 3);
+    say(o, damaged ? o.c.lines.sad : stars >= 2 ? o.c.lines.happy : o.c.lines.sad);
+    var r = rectOf(o.el);
+    floatText({ x: r.x, y: r.y + 20, w: r.w, h: 0 }, '+$' + pay + '  ' + '★'.repeat(stars) + '☆'.repeat(3 - stars), stars >= 2 ? 'good' : 'bad');
+    coinBurst(r, Math.min(8, 2 + stars * 2));
+    AU.play(stars >= 2 ? 'coin' : 'angry');
+    if (stars === 3) toast('Perfect order! +' + Math.round(R.tip3Star * 100) + '% tip', 'ok');
+    setTimeout(function () { customerLeave(o); }, 1500);
+    if (G.selected === o) G.selected = null;
+    renderOrders(); updateHUD();
+    tutEvent('deliver');
+  }
+  function failOrder(o) {
+    o.failed = true; G.failed++;
+    if (o.g) removeGarment(o.g);
+    setExpr(o, 'angry', 5); say(o, o.c.lines.angry); AU.play('angry');
+    var r = rectOf(o.el); floatText({ x: r.x, y: r.y + 30, w: r.w, h: 0 }, 'Order failed!', 'bad');
+    toast(o.c.name + ' left angry - order #' + o.n + ' failed', 'err');
+    setTimeout(function () { customerLeave(o); }, 1200);
+    if (G.selected === o) G.selected = null;
+    renderOrders(); updateHUD();
+  }
+
+  /* ================= HUD & FX ================= */
+  function net() { return G ? G.revenue - G.costs : 0; }
+  function updateHUD() {
+    if (!G) return;
+    var t = G.day.length - G.elapsed;
+    $('hud-day').textContent = 'Day ' + G.dayNum;
+    var ht = $('hud-time'); ht.textContent = fmtTime(t); ht.classList.toggle('warn', t < 30);
+    $('hud-money').textContent = money(net());
+    $('hud-stars').textContent = G.stars;
+    var f = Math.max(0, Math.min(1, net() / G.day.goal));
+    $('goalbar').querySelector('i').style.width = (f * 100) + '%';
+    $('goalbar').classList.toggle('done', f >= 1);
+    $('hud-goaltxt').textContent = money(net()) + '/$' + G.day.goal;
+  }
+  function floatText(r, text, cls) {
+    var e = mk('div', 'float-text ' + (cls || '')); e.textContent = text;
+    e.style.left = (r.x + r.w / 2) + 'px'; e.style.top = (r.y) + 'px';
+    $('fx-layer').appendChild(e); setTimeout(function () { e.remove(); }, 1700);
+  }
+  function coinBurst(r, n) {
+    var target = rectOf($('hud-money'));
+    for (var i = 0; i < n; i++) {
+      var c = mk('div', 'coin-fx', ART.icon.coin); c.dataset.asset = 'VFX_005';
+      var sx = r.x + r.w / 2 + (Math.random() * 60 - 30), sy = r.y + 60 + Math.random() * 30;
+      c.style.left = sx + 'px'; c.style.top = sy + 'px';
+      c.style.setProperty('--dx', (target.x - sx) + 'px'); c.style.setProperty('--dy', (target.y - sy) + 'px');
+      c.style.animationDelay = (i * 0.07) + 's';
+      $('fx-layer').appendChild(c);
+      (function (cc) { setTimeout(function () { cc.remove(); }, 1500); })(c);
+    }
+  }
+  function sparkAt(r, n, color) {
+    for (var i = 0; i < n; i++) {
+      var s = mk('div', 'spark'); s.dataset.asset = 'VFX_006';
+      s.style.left = (r.x + r.w / 2) + 'px'; s.style.top = (r.y + r.h * 0.45) + 'px'; s.style.background = color || '#FFD23F';
+      var a = Math.random() * Math.PI * 2, d = 40 + Math.random() * 70;
+      s.style.setProperty('--dx', Math.cos(a) * d + 'px'); s.style.setProperty('--dy', Math.sin(a) * d + 'px');
+      $('fx-layer').appendChild(s);
+      (function (ss) { setTimeout(function () { ss.remove(); }, 750); })(s);
+    }
+  }
+  function toast(msg, cls) {
+    var box = $('toast');
+    while (box.children.length > 2) box.firstChild.remove();
+    var t = mk('div', 'toast ' + (cls || '')); t.textContent = msg; t.dataset.ui = 'UI_018';
+    box.appendChild(t); setTimeout(function () { t.remove(); }, 2700);
+  }
+
+  /* ================= INPUT SYSTEM (drag & drop) ================= */
+  var drag = null, ZONES = ['station', 'washer-0', 'washer-1', 'dryer', 'delivery', 'basket'];
+  function zoneEl(z) { return z === 'basket' ? $('basket') : M[z].el; }
+  function isLocked(g) {
+    var L = g.loc; if (!L || L.type === 'basket') return false;
+    var m = M[L.type]; return m.state === 'WORKING' || (m.state === 'ERROR' && L.type !== 'station');
+  }
+  stage.addEventListener('pointerdown', function (e) {
+    AU.unlock();
+    var card = e.target.closest('.gcard'); if (!card || !G || G.paused || !G.running) return;
+    var g = card._g; if (!g) return;
+    if (isLocked(g)) { selectOrder(g.order); return; }
+    e.preventDefault();
+    drag = { g: g, sx: e.clientX, sy: e.clientY, started: false, zone: null };
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    if (!drag.started) {
+      if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) < 7) return;
+      startDrag();
+    }
+    var p = toStage(e.clientX, e.clientY);
+    drag.ghost.style.left = p.x + 'px'; drag.ghost.style.top = p.y + 'px';
+    var z = zoneAt(e.clientX, e.clientY);
+    if (z !== drag.zone) {
+      if (drag.zone) zoneEl(drag.zone).classList.remove('dz-hover', 'dz-bad');
+      drag.zone = z;
+      if (z) { var el = zoneEl(z); el.classList.add('dz-hover'); if (!canDrop(z, drag.g).ok) el.classList.add('dz-bad'); }
+    }
+  });
+  window.addEventListener('pointerup', function (e) {
+    if (!drag) return;
+    var d = drag;
+    if (!d.started) { drag = null; selectOrder(d.g.order); AU.play('click'); tutEvent('inspect'); return; }
+    var z = zoneAt(e.clientX, e.clientY);
+    var res = z ? canDrop(z, d.g) : { ok: false };
+    endDragVisual(res.ok);
+    drag = null;
+    if (z && res.ok) dropOn(z, d.g);
+    else if (z && res.reason) { AU.play('error'); toast(res.reason, 'err'); var ze = zoneEl(z); ze.classList.remove('shake-err'); void ze.offsetWidth; ze.classList.add('shake-err'); }
+  });
+  function zoneAt(x, y) {
+    var list = document.elementsFromPoint(x, y);
+    for (var i = 0; i < list.length; i++) { var z = list[i].closest && list[i].closest('[data-zone]'); if (z) return z.dataset.zone; }
+    return null;
+  }
+  function startDrag() {
+    drag.started = true; AU.play('pick');
+    selectOrder(drag.g.order);
+    drag.g.el.classList.add('dragging');
+    var gh = mk('div', 'ghost', drag.g.el.querySelector('svg').outerHTML); gh.dataset.ui = 'UI_051';
+    $('drag-layer').appendChild(gh); drag.ghost = gh;
+    ZONES.forEach(function (z) { var r = canDrop(z, drag.g); if (r.same) return; zoneEl(z).classList.add(r.ok ? 'dz-valid' : 'dz-invalid'); });
+  }
+  function endDragVisual(ok) {
+    ZONES.forEach(function (z) { zoneEl(z).classList.remove('dz-valid', 'dz-invalid', 'dz-hover', 'dz-bad'); });
+    if (!drag) return;
+    drag.g.el.classList.remove('dragging');
+    var gh = drag.ghost;
+    if (gh) {
+      if (ok) gh.remove();
+      else { var r = rectOf(drag.g.el); gh.classList.add('back'); gh.style.left = (r.x + r.w / 2) + 'px'; gh.style.top = (r.y + r.h / 2) + 'px'; setTimeout(function () { gh.remove(); }, 260); }
+    }
+  }
+  function cancelDrag() { if (drag) { endDragVisual(false); drag = null; } }
+
+  /* ================= DAY SYSTEM / MAIN LOOP ================= */
+  var last = 0, QA_SPEED = 1;
+  function loop(ts) {
+    var dt = last ? Math.min(0.05, (ts - last) / 1000) * QA_SPEED : 0; last = ts;
+    if (G && G.running && !G.paused && !G.ended) update(dt);
+    requestAnimationFrame(loop);
+  }
+  function update(dt) {
+    G.elapsedReal = (G.elapsedReal || 0) + dt;
+    if (!G.clockFrozen) G.elapsed += dt;
+    // spawn
+    if (G.pending.length) {
+      var p = G.pending[0];
+      var canSpawn = G.tutorial && G.tutorial.step >= 0 ? (p.n === 1) : (G.elapsed >= p.at);
+      if (G.tutorial && G.tutorial.step >= 0 && p.n > 1) canSpawn = false;
+      if (canSpawn && spawnCustomer(p)) G.pending.shift();
+    }
+    // patience & expressions
+    G.orders.forEach(function (o) {
+      if (o.done || o.failed) return;
+      if (!G.clockFrozen) o.patience -= dt;
+      var f = o.patience / o.patienceMax;
+      var bar = o.el.querySelector('.patience');
+      bar.firstChild.style.width = Math.max(0, f * 100) + '%';
+      bar.className = 'patience' + (f < 0.25 ? ' low' : f < 0.5 ? ' mid' : '');
+      if (G.elapsedReal > o.lockUntil) setExpr(o, f < 0.25 ? 'angry' : (f < 0.5 || (!o.received && f < 0.8)) ? 'waiting' : 'idle');
+      if (o.patience <= 0) failOrder(o);
+    });
+    // machines
+    MACHINE_KEYS.forEach(function (k) {
+      var m = M[k];
+      if (m.state === 'WORKING') {
+        m.t += dt;
+        if (m.t >= m.dur) finishJob(m); else updateMachine(m);
+      } else if (m.state === 'ERROR') {
+        if (m.repairing) {
+          m.t += dt;
+          if (m.t >= m.dur) { m.repairing = false; m.job = null; m.msg = m.g ? 'Repaired. Take it out & thaw it first!' : ''; setMState(m, 'IDLE'); AU.play('done'); }
+          else updateMachine(m);
+        } else if (m.errT > 0) { m.errT -= dt; if (m.errT <= 0) { m.msg = ''; setMState(m, 'IDLE'); } }
+      } else if (m.state === 'COMPLETE' && m.kind === 'delivery') {
+        m.errT -= dt; if (m.errT <= 0) setMState(m, 'IDLE');
+      }
+    });
+    // detail patience text
+    var dp = $('det-pat'); if (dp && G.selected) dp.textContent = Math.max(0, Math.ceil(G.selected.patience)) + 's';
+    updateHUD();
+    // end conditions
+    var resolved = G.completed + G.failed;
+    if (G.elapsed >= G.day.length) endDay();
+    else if (resolved >= G.total && !G.pending.length) { G.endTimer += dt; if (G.endTimer > 1.8) endDay(); }
+  }
+
+  function endDay() {
+    if (G.ended) return;
+    G.ended = true; cancelDrag();
+    G.orders.forEach(function (o) { if (!o.done && !o.failed) { o.failed = true; G.failed++; } });
+    G.failed += G.pending.length; G.pending = [];
+    var n = net(), pass = n >= G.day.goal;
+    var sat = G.total ? Math.round(G.stars / (3 * G.total) * 100) : 0;
+    var dayStars = pass ? (sat >= 85 ? 3 : sat >= 60 ? 2 : 1) : 0;
+    var key = 'd' + G.dayNum;
+    if (pass) {
+      save.best[key] = Math.max(save.best[key] || 0, n);
+      save.dayStars[key] = Math.max(save.dayStars[key] || 0, dayStars);
+      if (G.dayNum < D.days.length) { save.unlockedDay = Math.max(save.unlockedDay, G.dayNum + 1); save.currentDay = Math.max(save.currentDay, G.dayNum + 1); }
+      else save.currentDay = G.dayNum;
+    }
+    save.plays = (save.plays || 0) + 1;
+    writeSave();
+    AU.play(pass ? 'fanfare' : 'angry');
+    var stars = '';
+    for (var i = 1; i <= 3; i++) stars += '<span>' + (i <= dayStars ? ART.icon.star.replace('<svg', '<svg class="on" style="animation-delay:' + (i * 0.2) + 's"') : ART.icon.starEmpty) + '</span>';
+    var isLast = G.dayNum >= D.days.length;
+    $('summary-card').innerHTML =
+      '<h2>Day ' + G.dayNum + ' Complete</h2><p>' + G.day.name + '</p>' +
+      '<div class="bigstars" data-ui="UI_081">' + stars + '</div>' +
+      '<div class="verdict ' + (pass ? 'pass' : 'fail') + '" data-ui="UI_082">' + (pass ? 'Goal reached! ' + money(n) + ' / $' + G.day.goal : 'Goal missed: ' + money(n) + ' / $' + G.day.goal) + '</div>' +
+      '<div class="sum-grid" data-ui="UI_083">' +
+      '<div><small>Total Customers</small><b>' + G.total + '</b></div>' +
+      '<div class="good"><small>Completed Orders</small><b>' + G.completed + '</b></div>' +
+      '<div class="bad"><small>Failed Orders</small><b>' + G.failed + '</b></div>' +
+      '<div class="gold"><small>Total Revenue</small><b>$' + Math.round(G.revenue) + '</b><small>costs -$' + Math.round(G.costs) + ' · net ' + money(n) + '</small></div>' +
+      '<div class="gold"><small>Total Stars</small><b>' + G.stars + ' / ' + (G.total * 3) + '</b></div>' +
+      '<div><small>Customer Satisfaction</small><b>' + sat + '%</b></div></div>' +
+      (isLast && pass ? '<p style="color:#7CF0B5">You cleared all 5 days of the prototype! Replay any day to beat your best.</p>' : !pass ? '<p>Earn at least $' + G.day.goal + ' net to unlock the next day.</p>' : '') +
+      '<div><button class="btn" id="sum-next" data-ui="UI_084"' + (pass && !isLast ? '' : ' disabled') + '>NEXT DAY</button>' +
+      '<button class="btn alt" id="sum-replay" data-ui="UI_085">REPLAY</button>' +
+      '<button class="btn ghost-btn" id="sum-menu" data-ui="UI_086">MAIN MENU</button></div>';
+    show('summary');
+    var dn = G.dayNum;
+    $('sum-next').onclick = function () { AU.play('click'); startDay(dn + 1); };
+    $('sum-replay').onclick = function () { AU.play('click'); startDay(dn); };
+    $('sum-menu').onclick = function () { AU.play('click'); toMenu(); };
+  }
+
+  /* ================= SCREENS ================= */
+  var SCREENS = ['menu', 'days', 'howto', 'confirm', 'dayintro', 'summary', 'pause'];
+  var returnTo = 'menu';
+  function show(id) { SCREENS.forEach(function (s) { $(s).classList.toggle('hidden', s !== id); }); }
+  function hideAll() { SCREENS.forEach(function (s) { $(s).classList.add('hidden'); }); }
+
+  function toMenu() {
+    if (G) { G.running = false; G.paused = false; }
+    hideTutorial();
+    renderMenu(); show('menu');
+  }
+  function renderMenu() {
+    $('menu-cast').innerHTML = D.customers.map(function (c) { return '<div title="' + c.name + '">' + ART.character(c.id, 'idle') + '</div>'; }).join('');
+    var started = save.plays > 0 || save.unlockedDay > 1 || save.tutorialDone;
+    $('btn-continue').textContent = started ? 'CONTINUE · DAY ' + Math.min(save.currentDay, D.days.length) : 'PLAY';
+    $('btn-new').classList.toggle('hidden', !started);
+    var tot = 0, st = 0; for (var k in save.best) tot += save.best[k]; for (var j in save.dayStars) st += save.dayStars[j];
+    $('menu-progress').textContent = started ? 'Unlocked: Day ' + save.unlockedDay + '/5 · Best total earnings $' + Math.round(tot) + ' · Day stars ' + st + '/15' : 'Run a laundry shop for monsters!';
+  }
+  (function bubblesBg() {
+    var h = '';
+    for (var i = 0; i < 18; i++) { var s = 20 + Math.random() * 60; h += '<i style="left:' + (Math.random() * 100) + '%;top:' + (100 + Math.random() * 20) + '%;width:' + s + 'px;height:' + s + 'px;animation-duration:' + (8 + Math.random() * 10) + 's;animation-delay:-' + (Math.random() * 12) + 's"></i>'; }
+    $('menu-bubbles').innerHTML = h;
+  })();
+  function renderDays() {
+    $('days-grid').innerHTML = D.days.map(function (d, i) {
+      var n = i + 1, locked = n > save.unlockedDay, ds = save.dayStars['d' + n] || 0, st = '';
+      for (var k = 1; k <= 3; k++) st += k <= ds ? ART.icon.star : ART.icon.starEmpty;
+      return '<button class="daybtn" data-day="' + n + '"' + (locked ? ' disabled' : '') + '><b>Day ' + n + '</b><span>' + d.name + '</span><span>' + d.difficulty + ' · goal $' + d.goal + '</span><div class="dstars">' + st + '</div>' + (locked ? '<span>🔒 locked</span>' : '') + '</button>';
+    }).join('');
+    $('days-grid').querySelectorAll('.daybtn').forEach(function (b) { b.onclick = function () { AU.play('click'); startDay(+b.dataset.day); }; });
+  }
+  function renderHowto() {
+    $('stain-table').innerHTML = '<tr><th>Stain</th><th>Customer</th><th>What to do</th><th>If you get it wrong</th></tr>' + D.stains.map(function (s) {
+      var c = D.customers.filter(function (x) { return x.stain === s.id; })[0];
+      return '<tr><td>' + ART.stainIcon(s.id, 18) + ' ' + s.name + '</td><td>' + c.name + '</td><td>' + s.method + '</td><td>' + s.failure + '</td></tr>';
+    }).join('');
+  }
+
+  function startDay(n) {
+    n = Math.max(1, Math.min(D.days.length, n));
+    if (n > save.unlockedDay) n = save.unlockedDay;
+    hideTutorial();
+    newRun(n);
+    var d = G.day;
+    var news = d.newCustomers.map(function (cid) {
+      var c = BY[cid], s = BY[c.stain];
+      return '<div class="intro-new">' + ART.character(cid, 'happy') + '<div><h3>New customer: ' + c.name + '</h3><p>' + c.personality + '.</p><p>' + ART.stainIcon(s.id, 18) + ' <b>' + s.name + '</b> - ' + s.method + '.</p><p style="color:#FF9A9A">' + s.failure + '.</p></div></div>';
+    }).join('');
+    $('dayintro-card').innerHTML = '<h2>Day ' + n + ' · ' + d.name + '</h2>' +
+      '<p class="goal-line">Goal: earn <b>$' + d.goal + '</b> net · <b>' + d.orders.length + '</b> customers · <b>' + fmtTime(d.length) + '</b> shift · ' + d.difficulty + '</p>' +
+      '<p>' + d.special + '</p>' + news +
+      '<button class="btn" id="intro-start">' + (G.tutorial ? 'START TUTORIAL' : 'OPEN SHOP') + '</button>' +
+      (G.tutorial ? '<button class="btn ghost-btn" id="intro-skip">SKIP TUTORIAL</button>' : '') +
+      '<button class="btn ghost-btn small" id="intro-back">MENU</button>';
+    show('dayintro');
+    save.currentDay = n; writeSave();
+    $('intro-start').onclick = function () { AU.unlock(); AU.play('start'); beginShift(); };
+    if ($('intro-skip')) $('intro-skip').onclick = function () { AU.play('click'); G.tutorial = null; save.tutorialDone = true; writeSave(); beginShift(); };
+    $('intro-back').onclick = function () { AU.play('click'); toMenu(); };
+  }
+  function beginShift() {
+    hideAll();
+    G.running = true; G.paused = false;
+    if (G.tutorial) { G.clockFrozen = true; G.tutorial.step = 0; showTutorial(); }
+    updateHUD();
+  }
+  function pauseGame() {
+    if (!G || !G.running || G.ended || G.paused) return;
+    G.paused = true; cancelDrag(); show('pause'); AU.play('click');
+  }
+  function resumeGame() { if (!G) return; G.paused = false; hideAll(); AU.play('click'); }
+
+  $('btn-continue').onclick = function () { AU.unlock(); AU.play('click'); startDay(Math.min(save.currentDay, save.unlockedDay)); };
+  $('btn-new').onclick = function () {
+    AU.play('click');
+    confirmBox('Start a new game?', 'This erases your saved progress and starts again from Day 1 with the tutorial.', function () { var snd = save.settings.sound; save = defaultSave(); save.settings.sound = snd; writeSave(); startDay(1); });
+  };
+  $('btn-days').onclick = function () { AU.play('click'); renderDays(); show('days'); };
+  $('btn-howto').onclick = function () { AU.play('click'); returnTo = 'menu'; renderHowto(); show('howto'); };
+  $('btn-reset').onclick = function () {
+    AU.play('click');
+    confirmBox('Reset save?', 'All progress, best scores and settings stored in this browser will be erased.', function () { save = defaultSave(); writeSave(); AU.setEnabled(true); refreshSoundBtn(); toast('Save data reset', 'ok'); toMenu(); });
+  };
+  document.querySelectorAll('[data-back]').forEach(function (b) { b.onclick = function () { AU.play('click'); if (returnTo === 'pause') show('pause'); else toMenu(); }; });
+  function confirmBox(title, text, yes) {
+    $('confirm-title').textContent = title; $('confirm-text').textContent = text; show('confirm');
+    $('confirm-yes').onclick = function () { AU.play('click'); yes(); };
+    $('confirm-no').onclick = function () { AU.play('click'); toMenu(); };
+  }
+  $('btn-pause').onclick = pauseGame;
+  $('pause-resume').onclick = resumeGame;
+  $('pause-restart').onclick = function () { AU.play('click'); startDay(G.dayNum); };
+  $('pause-menu').onclick = function () { AU.play('click'); toMenu(); };
+  $('pause-howto').onclick = function () { AU.play('click'); returnTo = 'pause'; renderHowto(); show('howto'); };
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+      if (G && G.running && !G.ended) { if (G.paused) { if (!$('pause').classList.contains('hidden')) resumeGame(); } else pauseGame(); }
+    }
+  });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) pauseGame(); });
+
+  /* ================= TUTORIAL ================= */
+  var TUT = [
+    { ev: 'receive', target: function () { return $('spot-0'); }, box: [460, 110], title: 'A customer arrived!', text: 'The Mud Golem needs help. <b>Click the customer</b> to receive the order.' },
+    { ev: 'inspect', target: function () { return $('basket'); }, box: [700, 330], title: 'Inspect the garment', text: 'The muddy Pants landed in the Laundry Basket. <b>Click it</b> to inspect the stain and care label.' },
+    { ev: 'drop-station', target: function () { return M.station.el; }, box: [800, 200], title: 'Read the order', text: 'The Orders panel says: <b>MUD → Scrub Brush, then NORMAL or DEEP</b>. <b>Drag the Pants</b> onto the Cleaning Station.' },
+    { ev: 'pretreat-ok', target: function () { return M.station.el; }, box: [800, 200], title: 'Pre-treat', text: 'Pick the <b>Scrub Brush</b> on the rack. Wrong tools waste time and cost a star.' },
+    { ev: 'wash-start', target: function () { return $('m-washer-0'); }, box: [1150, 300], title: 'Wash it', text: 'Mud is loosened! <b>Drag the Pants into Washer A</b> and choose <b>NORMAL WASH</b>.' },
+    { ev: 'dry-start', target: function () { return M.dryer.el; }, box: [760, 300], title: 'Dry it', text: 'When the washer light blinks green, <b>drag the clean, wet Pants into the Dryer</b>. LOW is always safe; HIGH is faster.' },
+    { ev: 'deliver', target: function () { return $('delivery'); }, box: [470, 600], title: 'Deliver', text: 'When it shows <b>READY</b>, drag it to the <b>Delivery Counter</b>. Fast & no mistakes = 3 stars!' },
+    { ev: 'done', target: function () { return $('hud'); }, box: [590, 120], title: 'You\'re open for business!', text: 'More monsters are coming. Watch their <b>patience bars</b>, use both washers, and reach the <b>money goal</b> before the shift ends.', button: 'START THE DAY' }
+  ];
+  function showTutorial() {
+    var t = G.tutorial; if (!t || t.step < 0) return;
+    var s = TUT[t.step]; if (!s) return;
+    $('tutorial').classList.remove('hidden');
+    var r = rectOf(s.target()), ring = $('tut-ring');
+    ring.style.left = (r.x - 8) + 'px'; ring.style.top = (r.y - 8) + 'px'; ring.style.width = (r.w + 16) + 'px'; ring.style.height = (r.h + 16) + 'px';
+    var box = $('tut-box');
+    box.style.left = s.box[0] + 'px'; box.style.top = s.box[1] + 'px';
+    box.innerHTML = '<h4>' + s.title + '</h4><div>' + s.text + '</div>' + (s.button ? '<div style="text-align:center;margin-top:10px"><button class="btn small" id="tut-go" style="text-decoration:none;color:#2A2338;font-size:18px">' + s.button + '</button></div>' : '') +
+      '<div class="tut-foot"><span>Tutorial ' + (t.step + 1) + '/' + TUT.length + ' · the shift clock is paused</span><button id="tut-skip">Skip tutorial</button></div>';
+    box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
+    $('tut-skip').onclick = endTutorial;
+    if ($('tut-go')) $('tut-go').onclick = endTutorial;
+  }
+  function hideTutorial() { $('tutorial').classList.add('hidden'); }
+  function tutEvent(ev) {
+    if (!G || !G.tutorial || G.tutorial.step < 0) return;
+    var s = TUT[G.tutorial.step];
+    if (s && s.ev === ev) { G.tutorial.step++; setTimeout(showTutorial, 250); }
+  }
+  function endTutorial() {
+    AU.play('start');
+    if (G) { G.tutorial = null; G.clockFrozen = false; }
+    save.tutorialDone = true; writeSave();
+    hideTutorial();
+    toast('Shop is open! Good luck!', 'ok');
+  }
+
+  /* ================= BOOT ================= */
+  renderMenu(); show('menu');
+  requestAnimationFrame(loop);
+  // Expose a tiny read-only hook for QA automation (no gameplay effect)
+  window.ML_DEBUG = { state: function () { return G; }, save: function () { return save; }, machines: M, setSpeed: function (s) { QA_SPEED = Math.max(1, Math.min(8, +s || 1)); } };
+})();
+
+</script>
+</body>
+</html>
