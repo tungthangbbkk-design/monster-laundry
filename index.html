@@ -1,12 +1,15 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1E1B3A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Monster Laundry</title>
-<meta name="claude:search" content="Monster Laundry is a playable casual time-management browser game prototype. You run a laundry shop for monsters, dragging stained clothes through a cleaning station, washers, a dryer and a delivery counter before customers run out of patience. Colorful 2D cartoon placeholder art, five days of levels, star ratings and money goals, similar to diner-dash style management games.">
+<meta name="claude:search" content="Monster Laundry là bản prototype game quản lý thời gian chơi trên trình duyệt, màn hình dọc cho điện thoại. Bạn điều hành tiệm giặt là cho quái vật: kéo thả quần áo dính bẩn qua bàn xử lý vết bẩn, máy giặt, máy sấy và quầy trả đồ trước khi khách hết kiên nhẫn. Art placeholder 2D hoạt hình nhiều màu, 5 ngày chơi, chấm sao và mục tiêu tiền.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&display=swap">
 <style>
 /* MONSTER LAUNDRY - prototype styles. Colors follow Sheet 05 Art Direction palette. */
 :root {
@@ -18,31 +21,32 @@
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #120F26; overflow: hidden; }
-body { font-family: 'Fredoka', 'Trebuchet MS', 'Segoe UI', sans-serif; color: #fff; user-select: none; -webkit-user-select: none; }
+body { font-family: 'Baloo 2', 'Segoe UI', 'Trebuchet MS', sans-serif; touch-action: none; color: #fff; user-select: none; -webkit-user-select: none; }
 button { font-family: inherit; }
 .hidden { display: none !important; }
 
 #viewport { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 40%, #2A2550, #0E0B1F 70%); }
-#stage { position: absolute; left: 0; top: 0; width: 1600px; height: 900px; transform-origin: 0 0; overflow: hidden; background: #FFE3CC; border-radius: 6px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+#stage { position: absolute; left: 0; top: 0; width: 900px; height: 1600px; transform-origin: 0 0; overflow: hidden; background: #FFE3CC; border-radius: 6px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
 
 /* ---------- Shop background (ENV_001..ENV_004) ---------- */
 #shop { position: absolute; inset: 0; }
-#shop .wall { position: absolute; left: 0; right: 0; top: 64px; height: 500px;
+#shop .wall { position: absolute; left: 0; right: 0; top: 116px; height: 744px;
   background: repeating-linear-gradient(90deg, var(--wall) 0 40px, var(--wall2) 40px 80px); }
 #shop .wall::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: #E8A87C; border-top: 4px solid #C9845A; }
-#shop .floor { position: absolute; left: 0; right: 0; top: 564px; bottom: 0;
+#shop .floor { position: absolute; left: 0; right: 0; top: 860px; bottom: 0;
   background-color: #C9B6E4; background-image: linear-gradient(45deg, #B8A1DB 25%, transparent 25%, transparent 75%, #B8A1DB 75%), linear-gradient(45deg, #B8A1DB 25%, transparent 25%, transparent 75%, #B8A1DB 75%);
   background-size: 60px 60px; background-position: 0 0, 30px 30px; }
 #shop .sign { position: absolute; left: 1010px; top: 70px; padding: 4px 18px; background: var(--navy); color: var(--yellow); border-radius: 0 0 14px 14px; font-weight: 700; font-size: 15px; letter-spacing: 1px; }
 
 /* ---------- HUD (UI_010..UI_016) ---------- */
-#hud { position: absolute; left: 0; top: 0; width: 1600px; height: 64px; background: var(--navy); display: flex; align-items: center; gap: 14px; padding: 0 16px; z-index: 20; border-bottom: 4px solid #0E0B1F; }
+#hud { position: absolute; left: 0; top: 0; width: 900px; height: 116px; background: var(--navy); display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 8px 10px; padding: 0 14px; z-index: 20; border-bottom: 4px solid #0E0B1F; }
 .hud-chip { display: flex; align-items: center; gap: 8px; background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 6px 14px; font-size: 20px; font-weight: 700; height: 44px; }
 .hud-chip svg { width: 26px; height: 26px; }
 .hud-chip small { font-size: 13px; color: #B9B3E0; font-weight: 600; }
 #hud-day { color: var(--yellow); }
 #hud-time.warn { color: #FF8A8A; animation: pulse 0.8s infinite; }
-#hud-goal { width: 300px; }
+#hud-goal { flex: 1; min-width: 0; }
+#hud-title { order: 0; } #hud .icon-btn { order: 1; } #hud::after { content: ''; order: 1; flex-basis: 100%; height: 0; } #hud .hud-chip { order: 2; }
 .goalbar { flex: 1; height: 14px; background: #120F26; border-radius: 8px; overflow: hidden; border: 2px solid var(--line); }
 .goalbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--teal), var(--ok)); transition: width .4s; }
 .goalbar.done i { background: linear-gradient(90deg, var(--yellow), #FFB703); }
@@ -57,14 +61,14 @@ button { font-family: inherit; }
 .area-title { position: absolute; left: 12px; top: -2px; transform: translateY(-50%); background: var(--navy); color: #fff; font-size: 13px; font-weight: 700; padding: 3px 12px; border-radius: 10px; letter-spacing: .8px; z-index: 3; white-space: nowrap; }
 
 /* Reception & customer queue (UI_020..UI_024) */
-#reception { left: 16px; top: 80px; width: 420px; height: 470px; background: linear-gradient(#FFF1E4, #FFE0C7); border: 4px solid #E8A87C; overflow: hidden; }
+#reception { left: 16px; top: 132px; width: 868px; height: 330px; background: linear-gradient(#FFF1E4, #FFE0C7); border: 4px solid #E8A87C; overflow: hidden; }
 #reception .door { position: absolute; left: 12px; top: 26px; width: 70px; height: 150px; background: #8E6CFF; border: 4px solid #5B3FC4; border-radius: 35px 35px 4px 4px; }
 #reception .door::after { content: ''; position: absolute; right: 10px; top: 72px; width: 9px; height: 9px; border-radius: 50%; background: var(--yellow); }
 #reception .window { position: absolute; right: 20px; top: 30px; width: 110px; height: 70px; background: linear-gradient(#BDE6FF, #8FD0FF); border: 4px solid #fff; border-radius: 10px; box-shadow: 0 0 0 3px #E8A87C; }
-#queue { position: absolute; left: 0; right: 0; bottom: 76px; height: 310px; display: flex; justify-content: space-around; align-items: flex-end; padding: 0 6px; }
+#queue { position: absolute; left: 90px; right: 0; bottom: 56px; height: 270px; display: flex; justify-content: space-around; align-items: flex-end; padding: 0 6px; }
 .spot { width: 134px; height: 300px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
 .spot::after { content: ''; position: absolute; bottom: -4px; width: 100px; height: 12px; border-radius: 50%; background: rgba(232,168,124,.45); }
-#reception .counter { position: absolute; left: 0; right: 0; bottom: 0; height: 80px; background: linear-gradient(#C9845A, #A86A42); border-top: 6px solid #E8A87C; display: flex; align-items: center; justify-content: center; color: #FFE3CC; font-weight: 700; letter-spacing: 2px; font-size: 15px; }
+#reception .counter { position: absolute; left: 0; right: 0; bottom: 0; height: 58px; background: linear-gradient(#C9845A, #A86A42); border-top: 6px solid #E8A87C; display: flex; align-items: center; justify-content: center; color: #FFE3CC; font-weight: 700; letter-spacing: 2px; font-size: 15px; }
 
 .customer { position: relative; width: 134px; display: flex; flex-direction: column; align-items: center; cursor: pointer; z-index: 2; animation: walkin .7s ease-out; }
 .customer .char-svg { width: 128px; height: 146px; overflow: visible; transition: transform .15s; }
@@ -75,14 +79,14 @@ button { font-family: inherit; }
 .patience i { display: block; height: 100%; background: var(--ok); width: 100%; }
 .patience.mid i { background: var(--yellow); }
 .patience.low i { background: var(--err); }
-.bubble { position: absolute; bottom: 186px; left: 50%; transform: translateX(-50%); background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 16px; padding: 6px 8px; display: flex; gap: 4px; align-items: center; min-width: 96px; justify-content: center; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
+.bubble { position: absolute; bottom: 180px; left: 50%; transform: translateX(-50%); background: #fff; color: var(--ink); border: 3px solid var(--ink); border-radius: 16px; padding: 6px 8px; display: flex; gap: 4px; align-items: center; min-width: 96px; justify-content: center; box-shadow: 0 4px 0 rgba(0,0,0,.15); }
 .bubble::after { content: ''; position: absolute; bottom: -12px; left: 50%; margin-left: -8px; border: 8px solid transparent; border-top-color: var(--ink); }
 .bubble .gmini { width: 38px; height: 38px; }
 .bubble .gmini svg { width: 100%; height: 100%; }
 .bubble .excl { font-size: 26px; font-weight: 900; color: var(--pink); animation: bounce .6s infinite alternate; }
-.bubble.ticket { font-size: 13px; font-weight: 700; min-width: 0; padding: 3px 10px; bottom: 192px; }
+.bubble.ticket { font-size: 14px; font-weight: 700; min-width: 0; padding: 3px 10px; bottom: 186px; white-space: nowrap; }
 .customer.new .bubble { animation: pop .3s; }
-.say { position: absolute; bottom: 250px; left: 50%; transform: translateX(-50%); width: 170px; background: var(--navy); color: #fff; font-size: 12px; font-weight: 600; padding: 6px 8px; border-radius: 10px; text-align: center; animation: fadeup 2.6s forwards; pointer-events: none; z-index: 5; }
+.say { position: absolute; bottom: 120px; left: 50%; transform: translateX(-50%); width: 200px; background: var(--navy); color: #fff; font-size: 12px; font-weight: 600; padding: 6px 8px; border-radius: 10px; text-align: center; animation: fadeup 2.6s forwards; pointer-events: none; z-index: 5; }
 .customer.received .char-svg { filter: none; }
 .customer.awaiting { filter: drop-shadow(0 0 8px rgba(255,93,143,.8)); }
 
@@ -101,7 +105,9 @@ button { font-family: inherit; }
 .customer.idle .char-svg { animation: breathe 2.4s ease-in-out infinite; }
 
 /* ---------- Machines (MCH_xxx, UI_030..UI_045) ---------- */
-#workzone { left: 452px; top: 80px; width: 1132px; height: 470px; display: flex; gap: 14px; }
+#workzone { left: 16px; top: 478px; width: 868px; height: 750px; pointer-events: none; }
+#workzone .machine { position: absolute; height: 368px; pointer-events: auto; }
+#m-station { left: 0; top: 0; } #m-washer-0 { left: 314px; top: 0; } #m-washer-1 { left: 614px; top: 0; } #m-dryer { left: 0; top: 382px; }
 .machine { position: relative; height: 100%; border-radius: 18px; background: rgba(255,255,255,.35); border: 3px dashed transparent; transition: border-color .15s, background .15s, box-shadow .15s; display: flex; flex-direction: column; align-items: center; padding: 26px 10px 10px; }
 .m-label { position: absolute; top: 4px; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; align-items: center; font-weight: 700; font-size: 14px; color: var(--ink); letter-spacing: .5px; }
 .m-state { font-size: 11px; padding: 2px 8px; border-radius: 8px; background: #6E6690; color: #fff; }
@@ -115,7 +121,7 @@ button { font-family: inherit; }
 .machine.shake-err { animation: shake .35s linear 2; }
 
 .washer, .dryer { width: 254px; }
-.m-body { position: relative; width: 224px; height: 300px; border-radius: 22px; background: linear-gradient(#FBFDFF, #DCE6F2); border: 4px solid var(--ink); box-shadow: inset 0 -10px 0 rgba(0,0,0,.06), 0 8px 0 rgba(42,35,56,.25); }
+.m-body { position: relative; width: 224px; height: 252px; border-radius: 22px; background: linear-gradient(#FBFDFF, #DCE6F2); border: 4px solid var(--ink); box-shadow: inset 0 -10px 0 rgba(0,0,0,.06), 0 8px 0 rgba(42,35,56,.25); }
 .dryer .m-body { background: linear-gradient(#FFF6EA, #FFE1C2); }
 .m-panel { height: 56px; border-bottom: 4px solid var(--ink); display: flex; align-items: center; justify-content: space-between; padding: 0 14px; background: #C8D6E8; border-radius: 18px 18px 0 0; }
 .dryer .m-panel { background: #FFC48A; }
@@ -127,28 +133,28 @@ button { font-family: inherit; }
 .machine[data-state=WORKING] .m-light { background: var(--blue); animation: blink .6s infinite; }
 .machine[data-state=COMPLETE] .m-light { background: var(--ok); animation: blink .9s infinite; }
 .machine[data-state=ERROR] .m-light { background: var(--err); animation: blink .25s infinite; }
-.m-door { position: absolute; left: 50%; top: 82px; width: 176px; height: 176px; margin-left: -88px; border-radius: 50%; background: #9AA6BA; border: 8px solid #6E7A90; box-shadow: inset 0 0 0 4px var(--ink), 0 0 0 4px var(--ink); overflow: hidden; }
+.m-door { position: absolute; left: 50%; top: 70px; width: 160px; height: 160px; margin-left: -80px; border-radius: 50%; background: #9AA6BA; border: 8px solid #6E7A90; box-shadow: inset 0 0 0 4px var(--ink), 0 0 0 4px var(--ink); overflow: hidden; }
 .dryer .m-door { background: #E0B08A; border-color: #B9805A; }
 .m-drum { position: absolute; inset: 8px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #EAF4FF, #A9BEDA); overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .dryer .m-drum { background: radial-gradient(circle at 40% 35%, #FFF3E2, #E8BE98); }
 .m-water { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: rgba(79,179,255,.55); transition: height .6s; }
 .machine[data-state=WORKING] .m-water { height: 55%; animation: slosh 1s ease-in-out infinite alternate; }
 .dryer .m-water { background: rgba(255,170,90,.25); }
-.m-slot { position: relative; width: 120px; height: 120px; display: flex; align-items: center; justify-content: center; z-index: 2; }
+.m-slot { position: relative; width: 110px; height: 110px; display: flex; align-items: center; justify-content: center; z-index: 2; }
 .machine[data-state=WORKING] .m-slot { animation: spin 1.2s linear infinite; }
 .washer[data-state=WORKING] .m-body, .dryer[data-state=WORKING] .m-body { animation: rumble .18s linear infinite; }
 .bubbles i { position: absolute; bottom: 10px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; background: rgba(255,255,255,.35); animation: bubble 1.4s infinite; z-index: 3; }
 .heatwave { position: absolute; top: -26px; left: 50%; margin-left: -30px; width: 60px; height: 26px; display: none; }
 .dryer[data-state=WORKING] .heatwave { display: block; }
 .heatwave i { position: absolute; bottom: 0; width: 6px; height: 20px; border-radius: 4px; background: rgba(255,140,66,.6); animation: steam 1s infinite; }
-.m-progress { width: 224px; height: 18px; margin-top: 16px; background: #fff; border: 3px solid var(--ink); border-radius: 10px; overflow: hidden; position: relative; }
+.m-progress { width: 224px; height: 18px; margin-top: 14px; background: #fff; border: 3px solid var(--ink); border-radius: 10px; overflow: hidden; position: relative; }
 .m-progress i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(45deg, var(--blue) 0 10px, #7CC6FF 10px 20px); }
 .dryer .m-progress i { background: repeating-linear-gradient(45deg, var(--orange) 0 10px, #FFB37A 10px 20px); }
 .station .m-progress i { background: repeating-linear-gradient(45deg, var(--teal) 0 10px, #7FE3DA 10px 20px); }
-.m-hint { margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--ink); text-align: center; min-height: 36px; padding: 0 6px; }
+.m-hint { margin-top: 6px; font-size: 14px; line-height: 1.2; font-weight: 600; color: var(--ink); text-align: center; min-height: 36px; padding: 0 6px; }
 .machine[data-state=ERROR] .m-hint { color: var(--err); font-weight: 700; }
 
-.m-picker { position: absolute; left: 50%; top: 70px; transform: translateX(-50%); width: 236px; background: var(--navy); border: 3px solid var(--yellow); border-radius: 16px; padding: 10px; z-index: 12; box-shadow: 0 10px 30px rgba(0,0,0,.4); animation: pop .2s; }
+.m-picker { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); width: 246px; background: var(--navy); border: 3px solid var(--yellow); border-radius: 16px; padding: 10px; z-index: 12; box-shadow: 0 10px 30px rgba(0,0,0,.4); animation: pop .2s; }
 .m-picker h4 { margin: 0 0 8px; font-size: 14px; text-align: center; color: var(--yellow); }
 .pick-btn { width: 100%; display: grid; grid-template-columns: 30px 1fr auto; gap: 8px; align-items: center; text-align: left; background: var(--panel); color: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 7px 9px; margin-bottom: 6px; cursor: pointer; transition: transform .1s, border-color .15s, background .15s; }
 .pick-btn:hover { border-color: var(--yellow); background: var(--panel2); transform: translateX(3px); }
@@ -163,8 +169,8 @@ button { font-family: inherit; }
 .pips i.on { background: var(--orange); }
 
 /* Cleaning station (MCH_001) */
-.station { width: 330px; }
-.st-rack { width: 300px; height: 92px; background: #A86A42; border: 4px solid var(--ink); border-radius: 14px 14px 4px 4px; display: flex; justify-content: space-around; align-items: center; padding: 6px; }
+.station { width: 300px; }
+.st-rack { width: 284px; height: 92px; background: #A86A42; border: 4px solid var(--ink); border-radius: 14px 14px 4px 4px; display: flex; justify-content: space-around; align-items: center; padding: 6px; }
 .tool-btn { width: 86px; height: 74px; background: #FFF1E4; border: 3px solid var(--ink); border-radius: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2px; transition: transform .1s, box-shadow .15s; color: var(--ink); }
 .tool-btn svg { width: 42px; height: 42px; }
 .tool-btn span { font-size: 11px; font-weight: 700; line-height: 1.1; }
@@ -172,9 +178,9 @@ button { font-family: inherit; }
 .tool-btn:hover:not(:disabled) { transform: translateY(-4px) rotate(-3deg); box-shadow: 0 6px 0 rgba(0,0,0,.2); background: #fff; }
 .tool-btn:disabled { opacity: .45; cursor: not-allowed; }
 .station.choose .tool-btn:not(:disabled) { animation: glowpulse 1s infinite; }
-.st-table { position: relative; width: 300px; height: 196px; margin-top: 8px; background: linear-gradient(#7FD1C9, #5DB8AF); border: 4px solid var(--ink); border-radius: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 0 rgba(42,35,56,.25); }
+.st-table { position: relative; width: 284px; height: 150px; margin-top: 8px; background: linear-gradient(#7FD1C9, #5DB8AF); border: 4px solid var(--ink); border-radius: 16px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 0 rgba(42,35,56,.25); }
 .st-table::before { content: ''; position: absolute; inset: 12px; border: 3px dashed rgba(255,255,255,.6); border-radius: 10px; }
-.st-table .m-slot { width: 140px; height: 140px; }
+.st-table .m-slot { width: 120px; height: 120px; }
 .station[data-state=WORKING] .m-slot { animation: scrub .25s linear infinite; }
 .st-fx { position: absolute; inset: 0; pointer-events: none; display: none; z-index: 4; }
 .station[data-state=WORKING] .st-fx { display: block; }
@@ -186,17 +192,17 @@ button { font-family: inherit; }
 .st-legs i { width: 14px; height: 24px; background: var(--ink); border-radius: 0 0 6px 6px; }
 
 /* Delivery counter (MCH_004) */
-#delivery { left: 16px; top: 564px; width: 420px; height: 320px; padding: 26px 14px 10px; background: transparent; border: 3px dashed transparent; display: block; }
-#delivery .dl-rack { position: absolute; left: 30px; top: 24px; width: 360px; height: 10px; background: #6E6690; border-radius: 5px; }
+#delivery { left: 590px; top: 1242px; width: 294px; height: 342px; padding: 26px 14px 10px; background: transparent; border: 3px dashed transparent; display: block; }
+#delivery .dl-rack { position: absolute; left: 30px; right: 30px; top: 24px; height: 10px; background: #6E6690; border-radius: 5px; }
 #delivery .dl-rack::before, #delivery .dl-rack::after { content: ''; position: absolute; top: 0; width: 8px; height: 50px; background: #6E6690; }
 #delivery .dl-rack::before { left: 0; } #delivery .dl-rack::after { right: 0; }
 #delivery .dl-counter { position: absolute; left: 14px; right: 14px; bottom: 14px; height: 200px; background: linear-gradient(#FF8FB1, #FF5D8F); border: 4px solid var(--ink); border-radius: 18px; box-shadow: 0 8px 0 rgba(42,35,56,.25); }
 #delivery .dl-top { position: absolute; left: -6px; right: -6px; top: -14px; height: 22px; background: #FFE3EC; border: 4px solid var(--ink); border-radius: 10px; }
 #delivery .dl-bell { position: absolute; right: 22px; top: -56px; width: 52px; height: 52px; }
 #delivery[data-state=WORKING] .dl-bell { animation: ring .2s infinite; }
-#delivery .dl-sign { position: absolute; left: 16px; top: 22px; font-weight: 700; color: #fff; font-size: 22px; letter-spacing: 2px; text-shadow: 0 3px 0 rgba(0,0,0,.2); }
-#delivery .dl-sub { position: absolute; left: 16px; top: 56px; right: 16px; color: #FFF0F5; font-size: 14px; font-weight: 600; }
-#delivery .m-slot { position: absolute; left: 50%; top: 36px; margin-left: -56px; width: 112px; height: 112px; }
+#delivery .dl-sign { position: absolute; left: 16px; top: 18px; font-weight: 800; color: #fff; font-size: 24px; letter-spacing: 2px; text-shadow: 0 3px 0 rgba(0,0,0,.2); }
+#delivery .dl-sub { position: absolute; left: 16px; top: 54px; right: 90px; color: #FFF0F5; font-size: 14px; font-weight: 600; }
+#delivery .m-slot { position: absolute; left: 50%; top: 40px; margin-left: -56px; width: 112px; height: 112px; }
 #delivery .box { position: absolute; left: 50%; top: 40px; margin-left: -50px; width: 100px; height: 100px; background: #E9B872; border: 4px solid var(--ink); border-radius: 8px; display: none; z-index: 3; }
 #delivery .box::after { content: ''; position: absolute; left: 40px; top: -4px; bottom: -4px; width: 12px; background: var(--pink); }
 #delivery[data-state=WORKING] .box { display: block; animation: boxdrop .4s ease-out; }
@@ -204,15 +210,16 @@ button { font-family: inherit; }
 #delivery[data-state=ERROR] .m-hint { color: #fff; background: var(--err); border-radius: 8px; padding: 4px 8px; }
 
 /* ---------- Laundry basket / garment area (UI_050..) ---------- */
-#basket { left: 452px; top: 564px; width: 720px; height: 320px; background: rgba(255,255,255,.55); border: 4px solid #8E6CFF; padding: 26px 14px 14px; transition: border-color .15s, background .15s; }
+#basket { left: 16px; top: 1242px; width: 560px; height: 342px; background: rgba(255,255,255,.55); border: 4px solid #8E6CFF; padding: 26px 14px 14px; transition: border-color .15s, background .15s; }
 #basket.dz-valid { border-color: var(--ok); }
 #basket.dz-hover { background: rgba(46,194,126,.25); }
 #basket-slots { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 10px; height: 100%; }
 .bslot { border-radius: 14px; background: rgba(142,108,255,.12); border: 3px dashed rgba(142,108,255,.45); display: flex; align-items: center; justify-content: center; position: relative; }
-.bslot:empty::after { content: 'empty'; color: rgba(142,108,255,.6); font-size: 13px; font-weight: 600; }
+.bslot:empty::after { content: 'trống'; color: rgba(142,108,255,.6); font-size: 13px; font-weight: 600; }
 
 .gcard { position: relative; width: 116px; height: 120px; display: flex; flex-direction: column; align-items: center; cursor: grab; transition: transform .12s, filter .12s; touch-action: none; }
-.bslot .gcard { width: 200px; height: 126px; flex-direction: row; gap: 6px; }
+.bslot .gcard { width: 166px; height: 132px; flex-direction: row; gap: 4px; }
+.bslot .gcard .garment-svg { width: 78px; height: 86px; }
 .gcard .garment-svg { width: 104px; height: 112px; overflow: visible; filter: drop-shadow(0 4px 0 rgba(0,0,0,.18)); }
 .gcard:hover { transform: translateY(-4px) scale(1.04); filter: drop-shadow(0 0 6px rgba(255,210,63,.9)); }
 .gcard.locked { cursor: default; }
@@ -220,13 +227,14 @@ button { font-family: inherit; }
 .gcard.dragging { opacity: .25; }
 .gcard.selected .garment-svg { filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 6px var(--yellow)) drop-shadow(0 0 3px var(--yellow)); }
 .gcard .ginfo { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; width: 84px; }
+.gcard .ginfo .gname { line-height: 1.1; }
 .m-slot .gcard .ginfo, #delivery .gcard .ginfo { display: none; }
 .otag { font-size: 12px; font-weight: 700; color: #fff; padding: 2px 7px; border-radius: 8px; border: 2px solid rgba(0,0,0,.35); white-space: nowrap; }
 .gstate { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 8px; color: #fff; background: #6E6690; white-space: nowrap; }
 .gstate.DIRTY { background: #8B5E3C; } .gstate.PRE_TREATED { background: var(--teal); } .gstate.WASHING { background: var(--blue); }
 .gstate.CLEAN { background: #3D8BFF; } .gstate.DRYING { background: var(--orange); } .gstate.READY { background: var(--ok); } .gstate.DAMAGED { background: var(--err); }
 .gname { font-size: 12px; font-weight: 700; color: var(--ink); }
-.m-slot .gcard .garment-svg { width: 110px; height: 118px; }
+.m-slot .gcard .garment-svg { width: 96px; height: 104px; }
 .gcard .flag { position: absolute; top: -6px; right: -4px; width: 26px; height: 26px; z-index: 2; }
 
 #drag-layer { position: absolute; inset: 0; pointer-events: none; z-index: 60; }
@@ -235,24 +243,24 @@ button { font-family: inherit; }
 .ghost.back { transition: left .25s, top .25s, opacity .25s; opacity: 0; }
 
 /* ---------- Order panel (UI_060..UI_066) ---------- */
-#orders { left: 1186px; top: 564px; width: 398px; height: 320px; background: var(--navy); border: 4px solid #0E0B1F; padding: 22px 12px 10px; color: #fff; }
+#orders { left: 284px; top: 860px; width: 600px; height: 368px; background: var(--navy); border: 4px solid #0E0B1F; padding: 22px 12px 10px; color: #fff; }
 #orders .area-title { background: var(--pink); }
 #ticket-row { display: flex; gap: 6px; flex-wrap: wrap; min-height: 30px; margin-bottom: 8px; }
 .tchip { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; padding: 3px 8px 3px 4px; border-radius: 10px; background: var(--panel); border: 2px solid var(--line); cursor: pointer; color: #fff; }
 .tchip:hover { border-color: var(--yellow); }
 .tchip.sel { border-color: var(--yellow); background: var(--panel2); }
 .tchip i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; border: 2px solid rgba(0,0,0,.4); }
-#detail { display: grid; grid-template-columns: 104px 1fr; gap: 10px; }
-#detail .dpic { width: 104px; height: 112px; background: #FFF6EC; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+#detail { display: grid; grid-template-columns: 120px 1fr; gap: 10px 14px; }
+#detail .dpic { width: 120px; height: 130px; background: #FFF6EC; border-radius: 12px; display: flex; align-items: center; justify-content: center; }
 #detail .dpic svg { width: 90px; height: 96px; overflow: visible; }
 #detail h3 { margin: 0; font-size: 17px; color: var(--yellow); }
 #detail .meta { font-size: 12px; color: #C9C3EE; margin: 2px 0 6px; }
-#detail .row { display: flex; align-items: center; gap: 6px; font-size: 13px; margin: 3px 0; }
-#detail .row b { color: #fff; min-width: 62px; display: inline-block; color: #B9B3E0; font-weight: 600; }
-.rule { grid-column: 1 / -1; background: var(--panel); border-left: 5px solid var(--teal); border-radius: 8px; padding: 6px 9px; font-size: 13px; line-height: 1.35; }
+#detail .row { display: flex; align-items: center; gap: 6px; font-size: 15px; margin: 3px 0; }
+#detail .row b { color: #fff; min-width: 110px; display: inline-block; color: #B9B3E0; font-weight: 600; }
+.rule { grid-column: 1 / -1; background: var(--panel); border-left: 5px solid var(--teal); border-radius: 8px; padding: 6px 9px; font-size: 14px; line-height: 1.35; }
 .rule b { color: var(--yellow); }
 .steps { grid-column: 1 / -1; display: flex; gap: 4px; }
-.steps span { flex: 1; text-align: center; font-size: 11px; font-weight: 700; padding: 4px 0; border-radius: 6px; background: #3A3355; color: #9C95C9; }
+.steps span { flex: 1; text-align: center; font-size: 12px; font-weight: 700; padding: 4px 0; border-radius: 6px; background: #3A3355; color: #9C95C9; }
 .steps span.done { background: var(--ok); color: #fff; }
 .steps span.now { background: var(--yellow); color: var(--ink); }
 .steps span.bad { background: var(--err); color: #fff; }
@@ -260,7 +268,7 @@ button { font-family: inherit; }
 
 /* ---------- Overlays & screens ---------- */
 .screen { position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(18,15,38,.78); }
-.card { background: var(--navy); border: 4px solid var(--line); border-radius: 26px; padding: 30px 40px; text-align: center; color: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.5); animation: pop .25s; }
+.card { background: var(--navy); border: 4px solid var(--line); border-radius: 26px; padding: 30px 34px; max-width: 840px; text-align: center; color: #fff; box-shadow: 0 20px 60px rgba(0,0,0,.5); animation: pop .25s; }
 .card h2 { margin: 0 0 6px; font-size: 40px; color: var(--yellow); }
 .card p { color: #D8D3F5; font-size: 18px; line-height: 1.45; margin: 8px 0; }
 .btn { font-size: 22px; font-weight: 700; padding: 12px 30px; border-radius: 16px; border: 0; cursor: pointer; color: var(--ink); background: var(--yellow); box-shadow: 0 6px 0 #C98C00; transition: transform .1s, box-shadow .1s, filter .15s; margin: 6px; min-width: 200px; }
@@ -278,30 +286,31 @@ button { font-family: inherit; }
 #menu { background: radial-gradient(circle at 50% 30%, #4A2C8F, #1E1B3A 65%); flex-direction: column; }
 #menu .bubbles-bg i { position: absolute; border-radius: 50%; border: 3px solid rgba(255,255,255,.35); background: rgba(255,255,255,.08); animation: rise linear infinite; }
 .logo { position: relative; text-align: center; margin-top: -10px; }
-.logo h1 { margin: 0; font-size: 104px; line-height: .95; font-weight: 700; color: var(--yellow); text-shadow: 0 8px 0 #C2410C, 0 14px 30px rgba(0,0,0,.4); letter-spacing: 2px; }
+.logo h1 { margin: 0; font-size: 112px; line-height: .95; font-weight: 700; color: var(--yellow); text-shadow: 0 8px 0 #C2410C, 0 14px 30px rgba(0,0,0,.4); letter-spacing: 2px; }
 .logo h1 span { display: block; color: #7FE3DA; text-shadow: 0 8px 0 #1B6F68, 0 14px 30px rgba(0,0,0,.4); font-size: 84px; }
-.logo p { margin: 14px 0 0; font-size: 20px; color: #E3DDFF; }
-#menu-cast { display: flex; gap: 18px; margin: 18px 0 10px; }
-#menu-cast .char-svg { width: 120px; height: 138px; overflow: visible; }
+.logo p { margin: 14px auto 0; font-size: 24px; color: #E3DDFF; max-width: 700px; }
+#menu-cast { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 30px; margin: 30px 0 14px; max-width: 760px; }
+#menu-cast .char-svg { width: 150px; height: 172px; overflow: visible; }
 #menu-cast > div { animation: breathe 2.4s ease-in-out infinite; }
 #menu-cast > div:nth-child(2) { animation-delay: .3s; } #menu-cast > div:nth-child(3) { animation-delay: .6s; } #menu-cast > div:nth-child(4) { animation-delay: .9s; } #menu-cast > div:nth-child(5) { animation-delay: 1.2s; }
-#menu-buttons { display: flex; flex-wrap: wrap; justify-content: center; max-width: 900px; }
-#menu-foot { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 14px; color: #9C95C9; }
-#menu-progress { color: #C9C3EE; font-size: 16px; margin-top: 6px; min-height: 22px; }
+#menu-buttons { display: flex; flex-direction: column; align-items: center; margin-top: 14px; }
+#menu-buttons .btn { min-width: 420px; font-size: 28px; padding: 16px 30px; margin: 8px; }
+#menu-foot { position: absolute; bottom: 20px; left: 20px; right: 20px; text-align: center; font-size: 16px; color: #9C95C9; }
+#menu-progress { color: #C9C3EE; font-size: 19px; margin-top: 6px; min-height: 22px; }
 
-.days-grid { display: grid; grid-template-columns: repeat(5, 150px); gap: 14px; margin: 20px 0; }
+.days-grid { display: grid; grid-template-columns: repeat(3, 220px); gap: 14px; margin: 20px 0; }
 .daybtn { background: var(--panel); border: 3px solid var(--line); border-radius: 16px; padding: 12px 8px; color: #fff; cursor: pointer; font-family: inherit; transition: transform .1s, border-color .15s; }
 .daybtn:hover:not(:disabled) { transform: translateY(-4px); border-color: var(--yellow); }
 .daybtn:disabled { opacity: .4; cursor: not-allowed; }
 .daybtn b { font-size: 26px; color: var(--yellow); display: block; }
-.daybtn span { font-size: 13px; display: block; color: #D8D3F5; }
+.daybtn span { font-size: 16px; display: block; color: #D8D3F5; }
 .daybtn .dstars { margin-top: 6px; display: flex; justify-content: center; gap: 2px; }
 .daybtn .dstars svg { width: 18px; height: 18px; }
 
-.howto { display: grid; grid-template-columns: repeat(3, 300px); gap: 14px; text-align: left; margin: 16px 0; }
+.howto { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; text-align: left; margin: 16px 0; }
 .howto div { background: var(--panel); border-radius: 14px; padding: 12px 14px; font-size: 15px; line-height: 1.4; color: #E3DDFF; }
 .howto div b { color: var(--yellow); display: block; font-size: 17px; margin-bottom: 4px; }
-.stain-table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; text-align: left; }
+.stain-table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.3; margin: 10px 0; text-align: left; }
 .stain-table td, .stain-table th { padding: 6px 8px; border-bottom: 1px solid var(--line); color: #E3DDFF; }
 .stain-table th { color: var(--yellow); font-size: 13px; }
 
@@ -314,7 +323,7 @@ button { font-family: inherit; }
 .goal-line b { color: var(--yellow); }
 
 /* Summary (UI_080..UI_088) */
-.sum-grid { display: grid; grid-template-columns: repeat(3, 210px); gap: 12px; margin: 18px 0; }
+.sum-grid { display: grid; grid-template-columns: repeat(2, 300px); justify-content: center; gap: 12px; margin: 18px 0; }
 .sum-grid div { background: var(--panel); border-radius: 14px; padding: 12px; }
 .sum-grid small { display: block; color: #B9B3E0; font-size: 14px; }
 .sum-grid b { font-size: 32px; color: #fff; }
@@ -343,8 +352,8 @@ button { font-family: inherit; }
 .float-text.good { color: var(--yellow); } .float-text.bad { color: #FF6B6B; } .float-text.info { color: #fff; font-size: 20px; }
 .coin-fx { position: absolute; width: 26px; height: 26px; animation: coinfly 0.9s ease-in forwards; }
 .spark { position: absolute; width: 12px; height: 12px; background: var(--yellow); clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); animation: burst .7s ease-out forwards; }
-#toast { position: absolute; left: 50%; top: 78px; transform: translateX(-50%); z-index: 55; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
-.toast { padding: 8px 18px; border-radius: 14px; font-weight: 700; font-size: 17px; color: #fff; background: var(--navy); border: 3px solid var(--line); animation: toastin 2.6s forwards; box-shadow: 0 8px 20px rgba(0,0,0,.3); }
+#toast { position: absolute; left: 50%; top: 128px; width: 820px; transform: translateX(-50%); z-index: 55; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
+.toast { padding: 8px 18px; border-radius: 14px; font-weight: 700; font-size: 20px; text-align: center; max-width: 820px; color: #fff; background: var(--navy); border: 3px solid var(--line); animation: toastin 2.6s forwards; box-shadow: 0 8px 20px rgba(0,0,0,.3); }
 .toast.err { background: var(--err); border-color: #8F1D1F; } .toast.ok { background: var(--ok); border-color: #1B7F50; } .toast.warn { background: #FFB703; color: var(--ink); border-color: #C98C00; }
 
 #rotate-hint { display: none; }
@@ -380,7 +389,7 @@ button { font-family: inherit; }
 @keyframes ring { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
 @keyframes boxdrop { from { transform: translateY(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes glowpulse { 50% { box-shadow: 0 0 0 4px var(--yellow); } }
-@keyframes rise { from { transform: translateY(0); } to { transform: translateY(-1100px); } }
+@keyframes rise { from { transform: translateY(0); } to { transform: translateY(-1900px); } }
 @keyframes starpop { 0% { transform: scale(0) rotate(-90deg); } 70% { transform: scale(1.3); } 100% { transform: scale(1); } }
 @keyframes ringpulse { 50% { border-color: var(--yellow); } }
 @keyframes floatup { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.8); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -70px) scale(1); } }
@@ -392,6 +401,78 @@ button { font-family: inherit; }
 .washer[data-state=WORKING] .bubbles { display: block; }
 .customer.leaving { position: absolute; bottom: 0; }
 
+/* ---------- Portrait (9:16) extras ---------- */
+#queue-title { left: 28px; top: 132px; transform: translateY(-50%); }
+#reception .door { top: 40px; }
+#dryer-pad { display: none; }
+.intro-new { max-width: 760px; }
+#dayintro-card, #summary-card { width: 800px; }
+#pause .card { min-width: 520px; }
+#pause .btn { min-width: 360px; font-size: 26px; }
+.card .btn { font-size: 24px; }
+
+/* ---------- Mobile legibility: stage is scaled ~0.42x on a 375px phone, so text is set larger ---------- */
+#hud-title { font-size: 30px; }
+.hud-chip { font-size: 26px; height: 50px; }
+.hud-chip small { font-size: 16px; }
+.hud-chip svg { width: 30px; height: 30px; }
+#hud .icon-btn { width: 56px; height: 56px; }
+#hud .icon-btn svg { width: 30px; height: 30px; }
+.area-title { font-size: 18px; padding: 3px 14px; }
+#reception .counter { font-size: 21px; letter-spacing: 1px; }
+.customer .tag { font-size: 18px; }
+.bubble.ticket { font-size: 19px; }
+.say { font-size: 19px; width: 250px; bottom: 150px; line-height: 1.25; }
+.m-label { font-size: 20px; top: 0; }
+.m-state { font-size: 15px; }
+.m-hint { font-size: 18px; min-height: 44px; }
+.tool-btn { width: 88px; height: 80px; }
+.tool-btn svg { width: 38px; height: 38px; }
+.tool-btn span { font-size: 15px; }
+.tool-btn small { font-size: 13px; }
+.m-picker { width: 260px; }
+.m-picker h4 { font-size: 19px; }
+.pick-btn b { font-size: 18px; }
+.pick-btn small { font-size: 14px; }
+.pick-btn .cost { font-size: 19px; }
+.pick-cancel { font-size: 16px; }
+.otag { font-size: 15px; }
+.gstate { font-size: 15px; }
+.gname { font-size: 16px; }
+.bslot:empty::after { font-size: 17px; }
+#delivery .dl-sub { font-size: 18px; line-height: 1.2; }
+#delivery .m-hint { font-size: 17px; }
+.tchip { font-size: 17px; }
+#detail h3 { font-size: 24px; }
+#detail .meta { font-size: 16px; }
+#detail .row { font-size: 18px; margin: 2px 0; }
+.rule { font-size: 15px; line-height: 1.3; }
+#orders { overflow: hidden; }
+#detail .dpic { width: 112px; height: 120px; }
+#detail { grid-template-columns: 112px 1fr; }
+.steps span { font-size: 15px; }
+#detail-empty { font-size: 21px; }
+.toast { font-size: 26px; }
+.float-text { font-size: 34px; }
+.float-text.info { font-size: 26px; }
+#tut-box { width: 440px; font-size: 23px; }
+#tut-box h4 { font-size: 27px; }
+#tut-box .tut-foot { font-size: 16px; }
+#tut-box button { font-size: 17px; }
+.card p { font-size: 22px; }
+.goal-line { font-size: 24px; }
+.intro-new h3 { font-size: 27px; }
+.intro-new p { font-size: 19px; }
+.howto div { font-size: 19px; }
+.howto div b { font-size: 22px; }
+.stain-table { font-size: 16px; }
+.stain-table th { font-size: 17px; }
+.daybtn b { font-size: 30px; }
+.daybtn span { font-size: 18px; }
+.sum-grid small { font-size: 18px; }
+.sum-grid b { font-size: 36px; }
+.verdict { font-size: 28px; }
+.toggle-row { font-size: 22px; }
 </style>
 </head>
 <body>
@@ -402,13 +483,13 @@ button { font-family: inherit; }
   <!-- HUD -->
   <div id="hud" data-ui="UI_010">
     <div id="hud-title">MONSTER <b>LAUNDRY</b></div>
-    <div class="hud-chip" id="hud-day" data-ui="UI_011">Day 1</div>
+    <button class="icon-btn" id="btn-sound" title="Âm thanh" data-ui="UI_016"></button>
+    <button class="icon-btn" id="btn-pause" title="Tạm dừng (Esc)" data-ui="UI_017"></button>
+    <div class="hud-chip" id="hud-day" data-ui="UI_011">Ngày 1</div>
     <div class="hud-chip" data-ui="UI_012"><span id="ico-clock"></span><span id="hud-time">3:00</span></div>
     <div class="hud-chip" data-ui="UI_013"><span id="ico-coin"></span><span id="hud-money">$0</span></div>
-    <div class="hud-chip" id="hud-goal" data-ui="UI_014"><small>GOAL</small><div class="goalbar" id="goalbar"><i></i></div><small id="hud-goaltxt">$0/$55</small></div>
+    <div class="hud-chip" id="hud-goal" data-ui="UI_014"><small>MỤC TIÊU</small><div class="goalbar" id="goalbar"><i></i></div><small id="hud-goaltxt">$0/$55</small></div>
     <div class="hud-chip" data-ui="UI_015"><span id="ico-star"></span><span id="hud-stars">0</span></div>
-    <button class="icon-btn" id="btn-sound" title="Sound" data-ui="UI_016"></button>
-    <button class="icon-btn" id="btn-pause" title="Pause (Esc)" data-ui="UI_017"></button>
   </div>
 
   <!-- Reception / queue -->
@@ -417,38 +498,38 @@ button { font-family: inherit; }
     <div id="queue">
       <div class="spot" id="spot-0"></div><div class="spot" id="spot-1"></div><div class="spot" id="spot-2"></div>
     </div>
-    <div class="counter" data-asset="PRP_002">ORDER RECEPTION · click a customer</div>
+    <div class="counter" data-asset="PRP_002">QUẦY NHẬN ĐƠN · chạm vào khách</div>
   </div>
-  <div class="area-title" style="left:28px;top:80px;transform:translateY(-50%)">CUSTOMER QUEUE</div>
+  <div class="area-title" id="queue-title">HÀNG CHỜ KHÁCH</div>
+
+  <!-- Work zone (station, 2 washers, dryer) -->
+  <div class="area" id="workzone"></div>
+
+  <!-- Order panel -->
+  <div class="area" id="orders" data-ui="UI_060">
+    <div class="area-title">ĐƠN HÀNG · KIỂM TRA</div>
+    <div id="ticket-row" data-ui="UI_061"></div>
+    <div id="detail" data-ui="UI_062"></div>
+  </div>
+
+  <!-- Basket -->
+  <div class="area" id="basket" data-zone="basket" data-ui="UI_050" data-asset="PRP_001">
+    <div class="area-title" style="background:#8E6CFF">GIỎ ĐỒ · KHU QUẦN ÁO</div>
+    <div id="basket-slots"></div>
+  </div>
 
   <!-- Delivery -->
   <div class="area machine" id="delivery" data-zone="delivery" data-state="IDLE" data-asset="MCH_004" data-ui="UI_045">
-    <div class="area-title">DELIVERY COUNTER <span class="m-state">IDLE</span></div>
+    <div class="area-title">QUẦY TRẢ ĐỒ <span class="m-state">RẢNH</span></div>
     <div class="dl-rack" data-asset="PRP_007"></div>
     <div class="dl-counter">
       <div class="dl-top"></div>
       <div class="dl-bell" id="ico-bell"></div>
-      <div class="dl-sign">DELIVERY</div>
-      <div class="dl-sub">Drop READY clothes here</div>
-      <div class="m-hint">Drag a READY garment here to hand it back.</div>
+      <div class="dl-sign">TRẢ ĐỒ</div>
+      <div class="dl-sub">Thả đồ đã XONG vào đây</div>
+      <div class="m-hint">Kéo đồ đã XONG vào đây để trả khách.</div>
     </div>
     <div class="m-slot"></div><div class="box" data-asset="PRP_009"></div>
-  </div>
-
-  <!-- Work zone -->
-  <div class="area" id="workzone"></div>
-
-  <!-- Basket -->
-  <div class="area" id="basket" data-zone="basket" data-ui="UI_050" data-asset="PRP_001">
-    <div class="area-title" style="background:#8E6CFF">LAUNDRY BASKET · GARMENT AREA</div>
-    <div id="basket-slots"></div>
-  </div>
-
-  <!-- Order panel -->
-  <div class="area" id="orders" data-ui="UI_060">
-    <div class="area-title">ORDERS · INSPECT</div>
-    <div id="ticket-row" data-ui="UI_061"></div>
-    <div id="detail" data-ui="UI_062"></div>
   </div>
 
   <div id="drag-layer"></div>
@@ -459,107 +540,107 @@ button { font-family: inherit; }
   <!-- Screens -->
   <div class="screen" id="menu" data-ui="UI_001" data-asset="BG_001">
     <div class="bubbles-bg" id="menu-bubbles"></div>
-    <div class="logo" data-asset="ILL_001"><h1>MONSTER<span>LAUNDRY</span></h1><p>Wash, dry &amp; deliver for the weirdest customers in town</p></div>
+    <div class="logo" data-asset="ILL_001"><h1>MONSTER<span>LAUNDRY</span></h1><p>Giặt, sấy và trả đồ cho những vị khách kỳ quặc nhất thị trấn</p></div>
     <div id="menu-cast"></div>
     <div id="menu-progress"></div>
     <div id="menu-buttons">
-      <button class="btn" id="btn-continue" data-ui="UI_002">CONTINUE</button>
-      <button class="btn alt" id="btn-new" data-ui="UI_003">NEW GAME</button>
-      <button class="btn ghost-btn" id="btn-days" data-ui="UI_004">DAY SELECT</button>
-      <button class="btn ghost-btn" id="btn-howto" data-ui="UI_005">HOW TO PLAY</button>
-      <button class="btn ghost-btn" id="btn-reset" data-ui="UI_006">RESET SAVE</button>
+      <button class="btn" id="btn-continue" data-ui="UI_002">CHƠI TIẾP</button>
+      <button class="btn alt" id="btn-new" data-ui="UI_003">CHƠI MỚI</button>
+      <button class="btn ghost-btn" id="btn-days" data-ui="UI_004">CHỌN NGÀY</button>
+      <button class="btn ghost-btn" id="btn-howto" data-ui="UI_005">CÁCH CHƠI</button>
+      <button class="btn ghost-btn" id="btn-reset" data-ui="UI_006">XÓA DỮ LIỆU LƯU</button>
     </div>
-    <div id="menu-foot">Prototype v<span id="ver"></span> · placeholder art blockout · progress saved in this browser</div>
+    <div id="menu-foot">Prototype v<span id="ver"></span> · art placeholder (blockout) · tiến trình được lưu trong trình duyệt này</div>
   </div>
 
-  <div class="screen hidden" id="days"><div class="card" data-ui="UI_007"><h2>Day Select</h2><p>Reach a day's money goal to unlock the next one.</p><div class="days-grid" id="days-grid"></div><button class="btn ghost-btn small" data-back>BACK</button></div></div>
+  <div class="screen hidden" id="days"><div class="card" data-ui="UI_007"><h2>Chọn ngày</h2><p>Đạt mục tiêu tiền của một ngày để mở khóa ngày tiếp theo.</p><div class="days-grid" id="days-grid"></div><button class="btn ghost-btn small" data-back>QUAY LẠI</button></div></div>
 
-  <div class="screen hidden" id="howto"><div class="card" data-ui="UI_008" style="max-width:1020px">
-    <h2>How to Play</h2>
+  <div class="screen hidden" id="howto"><div class="card" data-ui="UI_008">
+    <h2>Cách chơi</h2>
     <div class="howto">
-      <div><b>1 · Receive</b>Click a waiting monster to take its order. The garment drops into the Laundry Basket.</div>
-      <div><b>2 · Inspect</b>Click any garment to see its stain, fabric care label and what it needs in the Orders panel.</div>
-      <div><b>3 · Pre-treat</b>Drag it onto the Cleaning Station and pick the right tool: Brush, Solvent or Thaw Lamp.</div>
-      <div><b>4 · Wash</b>Drag it into a washer and pick NORMAL, GENTLE or DEEP. Too much heat damages fabric; too weak leaves it dirty.</div>
-      <div><b>5 · Dry</b>Drag the clean (wet) garment into the Dryer: LOW is safe, HIGH is fast but hot.</div>
-      <div><b>6 · Deliver</b>Drag READY clothes to the Delivery Counter before patience runs out. Fast + no mistakes = 3 stars.</div>
+      <div><b>1 · Nhận đơn</b>Chạm vào quái vật đang chờ để nhận đơn. Món đồ sẽ rơi vào Giỏ đồ.</div>
+      <div><b>2 · Kiểm tra</b>Chạm vào món đồ để xem vết bẩn, nhãn giặt và các bước cần làm ở bảng Đơn hàng.</div>
+      <div><b>3 · Xử lý trước</b>Kéo đồ lên Bàn xử lý và chọn đúng dụng cụ: Bàn chải, Tẩy nhầy hoặc Đèn rã đông.</div>
+      <div><b>4 · Giặt</b>Kéo đồ vào máy giặt rồi chọn THƯỜNG, NHẸ hoặc SÂU. Quá nóng làm hỏng vải; quá yếu thì vẫn còn bẩn.</div>
+      <div><b>5 · Sấy</b>Kéo đồ sạch (còn ướt) vào Máy sấy: THẤP an toàn, CAO nhanh nhưng nóng.</div>
+      <div><b>6 · Trả đồ</b>Kéo đồ đã XONG ra Quầy trả đồ trước khi khách hết kiên nhẫn. Nhanh + không lỗi = 3 sao.</div>
     </div>
     <table class="stain-table" id="stain-table"></table>
-    <button class="btn ghost-btn small" data-back>BACK</button>
+    <button class="btn ghost-btn small" data-back>QUAY LẠI</button>
   </div></div>
 
-  <div class="screen hidden" id="confirm"><div class="card" data-ui="UI_009"><h2 id="confirm-title">Reset save?</h2><p id="confirm-text">All progress in this browser will be erased.</p><button class="btn danger" id="confirm-yes">YES</button><button class="btn ghost-btn" id="confirm-no">CANCEL</button></div></div>
+  <div class="screen hidden" id="confirm"><div class="card" data-ui="UI_009"><h2 id="confirm-title">Xóa dữ liệu lưu?</h2><p id="confirm-text">Toàn bộ tiến trình trong trình duyệt này sẽ bị xóa.</p><button class="btn danger" id="confirm-yes">ĐỒNG Ý</button><button class="btn ghost-btn" id="confirm-no">HỦY</button></div></div>
 
-  <div class="screen hidden" id="dayintro"><div class="card" id="dayintro-card" data-ui="UI_070" style="min-width:640px"></div></div>
-  <div class="screen hidden" id="summary"><div class="card" id="summary-card" data-ui="UI_080" style="min-width:720px"></div></div>
+  <div class="screen hidden" id="dayintro"><div class="card" id="dayintro-card" data-ui="UI_070"></div></div>
+  <div class="screen hidden" id="summary"><div class="card" id="summary-card" data-ui="UI_080"></div></div>
   <div class="screen hidden" id="pause"><div class="card" data-ui="UI_090">
-    <h2>Paused</h2>
-    <div class="toggle-row"><span>Sound</span><button class="btn small ghost-btn" id="pause-sound">ON</button></div>
-    <div><button class="btn" id="pause-resume">RESUME</button></div>
-    <div><button class="btn alt" id="pause-restart">RESTART DAY</button></div>
-    <div><button class="btn ghost-btn" id="pause-howto">HOW TO PLAY</button></div>
-    <div><button class="btn ghost-btn" id="pause-menu">MAIN MENU</button></div>
+    <h2>Tạm dừng</h2>
+    <div class="toggle-row"><span>Âm thanh</span><button class="btn small ghost-btn" id="pause-sound">BẬT</button></div>
+    <div><button class="btn" id="pause-resume">TIẾP TỤC</button></div>
+    <div><button class="btn alt" id="pause-restart">CHƠI LẠI NGÀY</button></div>
+    <div><button class="btn ghost-btn" id="pause-howto">CÁCH CHƠI</button></div>
+    <div><button class="btn ghost-btn" id="pause-menu">MENU CHÍNH</button></div>
   </div></div>
 </div>
 </div>
 <script>
 window.GAME_DATA = {
-  "version": "0.9.0",
-  "stage": { "width": 1600, "height": 900 },
+  "version": "1.0.0",
+  "stage": { "width": 900, "height": 1600, "orientation": "portrait 9:16" },
   "customers": [
-    { "id": "CUS_001", "name": "Fire Dragon", "nickname": "Blaze", "species": "Baby Dragon", "stain": "STN_002", "patience": 80, "reward": 30, "color": "#FF6B35", "assetId": "CHR_001", "personality": "Hot-tempered but adorable; sneezes fire when nervous",
-      "lines": { "greet": "Achoo! ...I scorched it again.", "happy": "Wow! Not even a smell of smoke!", "angry": "Grrr! I'm fuming!", "sad": "It's... crispy. Sniff." } },
-    { "id": "CUS_002", "name": "Mud Golem", "nickname": "Clodsworth", "species": "Earth Golem", "stain": "STN_001", "patience": 110, "reward": 25, "color": "#8B5E3C", "assetId": "CHR_002", "personality": "Slow, polite, very heavy; apologises for every footprint",
-      "lines": { "greet": "Sorry... I sat in a puddle. A big one.", "happy": "So clean! I will try not to sit down.", "angry": "...GOLEM. IS. UPSET.", "sad": "Oh. Oh no." } },
-    { "id": "CUS_003", "name": "Frost Ghost", "nickname": "Wisp", "species": "Ice Spirit", "stain": "STN_004", "patience": 100, "reward": 28, "color": "#9AD8FF", "assetId": "CHR_003", "personality": "Shy and dreamy; everything it touches freezes",
-      "lines": { "greet": "Boo... it froze solid again...", "happy": "Soft and warm! How strange... I like it.", "angry": "You've left me out in the cold!", "sad": "It's ruined... like my afterlife." } },
-    { "id": "CUS_004", "name": "Slime Monster", "nickname": "Gloop", "species": "Gel Slime", "stain": "STN_003", "patience": 100, "reward": 26, "color": "#6DDB5B", "assetId": "CHR_004", "personality": "Bubbly and chatty; leaves a sticky trail wherever it bounces",
-      "lines": { "greet": "Blorp! Got a little gooey, hehe!", "happy": "Squeaky clean! BLORP!", "angry": "Glrrrk! Too slow!", "sad": "Bloop... sad bloop." } },
-    { "id": "CUS_005", "name": "Shadow Cat", "nickname": "Noctis", "species": "Night Cat", "stain": "STN_005", "patience": 95, "reward": 35, "color": "#4B2A78", "assetId": "CHR_005", "personality": "Aloof, picky and dramatic; pays very well for perfection",
-      "lines": { "greet": "Mrrow. Remove the darkness. Do not touch the fur.", "happy": "Acceptable. ...Purr.", "angry": "HSSSS! Unacceptable!", "sad": "Meow... how tragic." } }
+    { "id": "CUS_001", "name": "Rồng Lửa", "nickname": "Blaze", "species": "Rồng con", "stain": "STN_002", "patience": 80, "reward": 30, "color": "#FF6B35", "assetId": "CHR_001", "personality": "Nóng tính nhưng đáng yêu; hễ lo lắng là hắt hơi ra lửa",
+      "lines": { "greet": "Hắt xì! ...Lại cháy xém nữa rồi.", "happy": "Oa! Không còn chút mùi khói nào!", "angry": "Grừ! Tức bốc khói rồi đây!", "sad": "Nó... giòn rụm luôn rồi. Hức." } },
+    { "id": "CUS_002", "name": "Golem Bùn", "nickname": "Clodsworth", "species": "Golem đất", "stain": "STN_001", "patience": 110, "reward": 25, "color": "#8B5E3C", "assetId": "CHR_002", "personality": "Chậm chạp, lễ phép, nặng trịch; xin lỗi vì từng dấu chân của mình",
+      "lines": { "greet": "Xin lỗi... tôi lỡ ngồi vào vũng bùn. Vũng to lắm.", "happy": "Sạch quá! Tôi sẽ cố không ngồi xuống nữa.", "angry": "...GOLEM. ĐANG. GIẬN.", "sad": "Ôi. Ôi không." } },
+    { "id": "CUS_003", "name": "Ma Băng", "nickname": "Wisp", "species": "Linh hồn băng", "stain": "STN_004", "patience": 100, "reward": 28, "color": "#9AD8FF", "assetId": "CHR_003", "personality": "Nhút nhát, mơ màng; chạm vào đâu là đông cứng đến đó",
+      "lines": { "greet": "Hù... nó lại đông cứng rồi...", "happy": "Mềm mà ấm! Lạ thật... nhưng tôi thích.", "angry": "Để tôi chờ lạnh cóng thế à!", "sad": "Hỏng rồi... như kiếp ma của tôi vậy." } },
+    { "id": "CUS_004", "name": "Slime Nhầy", "nickname": "Gloop", "species": "Slime thạch", "stain": "STN_003", "patience": 100, "reward": 26, "color": "#6DDB5B", "assetId": "CHR_004", "personality": "Sôi nổi, lắm lời; nảy tới đâu để lại vệt nhầy tới đó",
+      "lines": { "greet": "Blorp! Hơi nhầy một chút, hihi!", "happy": "Sạch bong! BLORP!", "angry": "Glừừk! Chậm quá đi!", "sad": "Bloop... bloop buồn." } },
+    { "id": "CUS_005", "name": "Mèo Bóng Đêm", "nickname": "Noctis", "species": "Mèo đêm", "stain": "STN_005", "patience": 95, "reward": 35, "color": "#4B2A78", "assetId": "CHR_005", "personality": "Kiêu kỳ, khó tính, thích làm quá; trả rất hậu cho sự hoàn hảo",
+      "lines": { "greet": "Meo. Tẩy bóng tối đi. Đừng đụng vào lông ta.", "happy": "Tạm chấp nhận. ...Rừ rừ.", "angry": "KHÈÈÈ! Không thể chấp nhận!", "sad": "Meo... thật bi thảm." } }
   ],
   "garments": [
-    { "id": "GAR_001", "name": "T-Shirt", "material": "Cotton", "heatRes": 3, "chemRes": 3, "modes": ["MOD_001", "MOD_002", "MOD_003"], "color": "#4FB3FF", "assetId": "GRM_001", "baseCondition": 100, "possibleStains": ["STN_002", "STN_003", "STN_004", "STN_005"] },
-    { "id": "GAR_002", "name": "Hoodie", "material": "Fleece Cotton", "heatRes": 3, "chemRes": 2, "modes": ["MOD_001", "MOD_002", "MOD_003"], "color": "#FF9F43", "assetId": "GRM_002", "baseCondition": 100, "possibleStains": ["STN_001", "STN_005"] },
-    { "id": "GAR_003", "name": "Pants", "material": "Denim", "heatRes": 3, "chemRes": 3, "modes": ["MOD_001", "MOD_002", "MOD_003"], "color": "#3D6AC9", "assetId": "GRM_003", "baseCondition": 100, "possibleStains": ["STN_001", "STN_005"] },
-    { "id": "GAR_004", "name": "Dress", "material": "Silk", "heatRes": 1, "chemRes": 1, "modes": ["MOD_002"], "color": "#FF7EB6", "assetId": "GRM_004", "baseCondition": 100, "possibleStains": ["STN_004"] },
-    { "id": "GAR_005", "name": "Socks", "material": "Cotton Knit", "heatRes": 3, "chemRes": 3, "modes": ["MOD_001", "MOD_002", "MOD_003"], "color": "#F6D74A", "assetId": "GRM_005", "baseCondition": 100, "possibleStains": ["STN_001", "STN_005"] },
-    { "id": "GAR_006", "name": "Hat", "material": "Felt", "heatRes": 2, "chemRes": 2, "modes": ["MOD_001", "MOD_002"], "color": "#8E6CFF", "assetId": "GRM_006", "baseCondition": 100, "possibleStains": ["STN_003"] },
-    { "id": "GAR_007", "name": "Scarf", "material": "Wool", "heatRes": 2, "chemRes": 2, "modes": ["MOD_001", "MOD_002"], "color": "#2ECC9A", "assetId": "GRM_007", "baseCondition": 100, "possibleStains": ["STN_002", "STN_004"] },
-    { "id": "GAR_008", "name": "Monster Costume", "material": "Plush Polyester", "heatRes": 2, "chemRes": 2, "modes": ["MOD_001", "MOD_002"], "color": "#FFB020", "assetId": "GRM_008", "baseCondition": 100, "possibleStains": ["STN_002"] }
+    { "id": "GAR_001", "name": "Áo thun", "material": "Cotton", "heatRes": 3, "chemRes": 3, "modes": ["MOD_001", "MOD_002", "MOD_003"], "color": "#4FB3FF", "assetId": "GRM_001", "baseCondition": 100, "possibleStains": ["STN_002", "STN_003", "STN_004", "STN_005"] },
+    { "id": "GAR_002", "name": "Áo hoodie", "material": "Nỉ cotton", "heatRes": 3, "chemRes": 2, "modes": ["MOD_001", "MOD_002", "MOD_003"], "color": "#FF9F43", "assetId": "GRM_002", "baseCondition": 100, "possibleStains": ["STN_001", "STN_005"] },
+    { "id": "GAR_003", "name": "Quần dài", "material": "Denim", "heatRes": 3, "chemRes": 3, "modes": ["MOD_001", "MOD_002", "MOD_003"], "color": "#3D6AC9", "assetId": "GRM_003", "baseCondition": 100, "possibleStains": ["STN_001", "STN_005"] },
+    { "id": "GAR_004", "name": "Váy", "material": "Lụa", "heatRes": 1, "chemRes": 1, "modes": ["MOD_002"], "color": "#FF7EB6", "assetId": "GRM_004", "baseCondition": 100, "possibleStains": ["STN_004"] },
+    { "id": "GAR_005", "name": "Tất", "material": "Cotton dệt kim", "heatRes": 3, "chemRes": 3, "modes": ["MOD_001", "MOD_002", "MOD_003"], "color": "#F6D74A", "assetId": "GRM_005", "baseCondition": 100, "possibleStains": ["STN_001", "STN_005"] },
+    { "id": "GAR_006", "name": "Mũ", "material": "Dạ", "heatRes": 2, "chemRes": 2, "modes": ["MOD_001", "MOD_002"], "color": "#8E6CFF", "assetId": "GRM_006", "baseCondition": 100, "possibleStains": ["STN_003"] },
+    { "id": "GAR_007", "name": "Khăn quàng", "material": "Len", "heatRes": 2, "chemRes": 2, "modes": ["MOD_001", "MOD_002"], "color": "#2ECC9A", "assetId": "GRM_007", "baseCondition": 100, "possibleStains": ["STN_002", "STN_004"] },
+    { "id": "GAR_008", "name": "Đồ hóa trang", "material": "Polyester lông", "heatRes": 2, "chemRes": 2, "modes": ["MOD_001", "MOD_002"], "color": "#FFB020", "assetId": "GRM_008", "baseCondition": 100, "possibleStains": ["STN_002"] }
   ],
   "stains": [
-    { "id": "STN_001", "name": "Mud", "color": "#6B4226", "assetId": "STA_001", "pretreat": "TOOL_001", "reqEffect": 2, "heatCap": null, "difficulty": 2,
-      "visual": "Thick brown splats with drips and dry cracked edges", "method": "Scrub with Brush, then NORMAL or DEEP wash", "failure": "Without brushing, or with GENTLE wash, the garment comes out STILL DIRTY and must be re-processed" },
-    { "id": "STN_002", "name": "Burn", "color": "#2B2B2B", "assetId": "STA_002", "pretreat": null, "reqEffect": 1, "heatCap": 1, "difficulty": 3,
-      "visual": "Charred black patches with glowing orange ember edges and grey smoke wisps", "method": "No pre-treat. Heat-sensitive: GENTLE wash + LOW heat dry only", "failure": "Any wash or dry hotter than heat level 1 makes the scorched fabric DAMAGED (permanent)" },
-    { "id": "STN_003", "name": "Slime", "color": "#7BE36B", "assetId": "STA_003", "pretreat": "TOOL_002", "reqEffect": 1, "heatCap": null, "difficulty": 2,
-      "visual": "Glossy translucent green goo dripping from the top with white highlights", "method": "Apply Slime Solvent, then any compatible wash", "failure": "Without solvent the goo survives the wash: STILL DIRTY" },
-    { "id": "STN_004", "name": "Ice", "color": "#BFEFFF", "assetId": "STA_004", "pretreat": "TOOL_003", "reqEffect": 1, "heatCap": null, "difficulty": 2,
-      "visual": "Whole garment tinted icy blue, crystal shards on the surface, icicles hanging from the hem", "method": "Thaw under the Thaw Lamp, then any compatible wash", "failure": "A frozen garment jams the washer: machine goes to ERROR, garment is ejected, washer must be repaired" },
-    { "id": "STN_005", "name": "Shadow Dust", "color": "#2A1640", "assetId": "STA_005", "pretreat": null, "reqEffect": 3, "heatCap": null, "difficulty": 3,
-      "visual": "Floating purple-black particles with violet glow, misty dark vignette over the fabric", "method": "No pre-treat. Only DEEP CLEAN (effectiveness 3) removes it", "failure": "NORMAL or GENTLE wash leaves it STILL DIRTY; Deep Clean wastes time & money if fabric can't take heat 3" }
+    { "id": "STN_001", "name": "Bùn", "color": "#6B4226", "assetId": "STA_001", "pretreat": "TOOL_001", "reqEffect": 2, "heatCap": null, "difficulty": 2,
+      "visual": "Mảng bùn nâu dày, có vệt chảy và mép khô nứt nẻ", "method": "Chà bằng Bàn chải, sau đó giặt THƯỜNG hoặc SÂU", "failure": "Không chà, hoặc giặt NHẸ, đồ ra vẫn CÒN BẨN và phải xử lý lại" },
+    { "id": "STN_002", "name": "Cháy xém", "color": "#2B2B2B", "assetId": "STA_002", "pretreat": null, "reqEffect": 1, "heatCap": 1, "difficulty": 3,
+      "visual": "Mảng cháy đen, viền than hồng cam phát sáng và làn khói xám", "method": "Không cần xử lý trước. Vải chịu nhiệt kém: chỉ giặt NHẸ + sấy nhiệt THẤP", "failure": "Giặt hoặc sấy nóng hơn mức nhiệt 1 sẽ làm vải cháy xém bị HỎNG (vĩnh viễn)" },
+    { "id": "STN_003", "name": "Chất nhầy", "color": "#7BE36B", "assetId": "STA_003", "pretreat": "TOOL_002", "reqEffect": 1, "heatCap": null, "difficulty": 2,
+      "visual": "Chất nhầy xanh lá trong bóng, chảy từ trên xuống, có điểm sáng trắng", "method": "Dùng Dung dịch tẩy nhầy, sau đó giặt bằng chế độ phù hợp", "failure": "Không dùng dung dịch thì chất nhầy vẫn còn sau khi giặt: CÒN BẨN" },
+    { "id": "STN_004", "name": "Băng", "color": "#BFEFFF", "assetId": "STA_004", "pretreat": "TOOL_003", "reqEffect": 1, "heatCap": null, "difficulty": 2,
+      "visual": "Cả món đồ ánh xanh băng giá, tinh thể băng trên bề mặt, cột băng rủ ở gấu", "method": "Rã đông dưới Đèn rã đông, sau đó giặt bằng chế độ phù hợp", "failure": "Đồ còn đông cứng làm kẹt máy giặt: máy báo LỖI, đồ bị đẩy ra, phải sửa máy" },
+    { "id": "STN_005", "name": "Bụi Bóng Tối", "color": "#2A1640", "assetId": "STA_005", "pretreat": null, "reqEffect": 3, "heatCap": null, "difficulty": 3,
+      "visual": "Hạt bụi tím đen lơ lửng, phát sáng tím, phủ lớp sương tối trên vải", "method": "Không cần xử lý trước. Chỉ GIẶT SÂU (hiệu quả 3) mới tẩy được", "failure": "Giặt THƯỜNG hoặc NHẸ vẫn CÒN BẨN; Giặt sâu tốn thời gian và tiền nếu vải không chịu được nhiệt 3" }
   ],
   "tools": [
-    { "id": "TOOL_001", "name": "Scrub Brush", "time": 2.5, "cost": 0, "assetId": "PRP_004", "treats": "STN_001", "wrongUse": "Wasted time (mistake). On frozen garments: 'Too frozen!'" },
-    { "id": "TOOL_002", "name": "Slime Solvent", "time": 2.0, "cost": 3, "chemLevel": 2, "assetId": "PRP_005", "treats": "STN_003", "wrongUse": "Wasted money (mistake). Garments with Chemical Resistance < 2 become DAMAGED (bleached)" },
-    { "id": "TOOL_003", "name": "Thaw Lamp", "time": 4.0, "cost": 1, "assetId": "PRP_006", "treats": "STN_004", "wrongUse": "Wasted time and $1 power (mistake)" }
+    { "id": "TOOL_001", "name": "Bàn chải", "time": 2.5, "cost": 0, "assetId": "PRP_004", "treats": "STN_001", "wrongUse": "Mất thời gian (tính là lỗi). Với đồ đông cứng: 'Đông cứng quá, không chà được!'" },
+    { "id": "TOOL_002", "name": "Tẩy nhầy", "time": 2.0, "cost": 3, "chemLevel": 2, "assetId": "PRP_005", "treats": "STN_003", "wrongUse": "Mất tiền (tính là lỗi). Vải có độ bền hóa chất < 2 bị HỎNG (bạc màu)" },
+    { "id": "TOOL_003", "name": "Đèn rã đông", "time": 4.0, "cost": 1, "assetId": "PRP_006", "treats": "STN_004", "wrongUse": "Mất thời gian và $1 tiền điện (tính là lỗi)" }
   ],
   "washModes": [
-    { "id": "MOD_001", "name": "Normal Wash", "short": "NORMAL", "time": 6, "effect": 2, "cost": 2, "heat": 2, "risk": "Damages fabrics with Heat Resistance < 2 (Silk, burned items)", "icon": "ICO_012" },
-    { "id": "MOD_002", "name": "Gentle Wash", "short": "GENTLE", "time": 7, "effect": 1, "cost": 1, "heat": 1, "risk": "None - safe for every fabric, but too weak for Mud and Shadow Dust", "icon": "ICO_013" },
-    { "id": "MOD_003", "name": "Deep Clean", "short": "DEEP", "time": 9, "effect": 3, "cost": 4, "heat": 3, "risk": "Damages fabrics with Heat Resistance < 3 (Hat, Scarf, Costume, Dress, burned items)", "icon": "ICO_014" }
+    { "id": "MOD_001", "name": "Giặt thường", "short": "THƯỜNG", "time": 6, "effect": 2, "cost": 2, "heat": 2, "risk": "Làm hỏng vải có độ chịu nhiệt < 2 (Lụa, đồ cháy xém)", "icon": "ICO_012" },
+    { "id": "MOD_002", "name": "Giặt nhẹ", "short": "NHẸ", "time": 7, "effect": 1, "cost": 1, "heat": 1, "risk": "Không có - an toàn với mọi loại vải, nhưng quá yếu với Bùn và Bụi Bóng Tối", "icon": "ICO_013" },
+    { "id": "MOD_003", "name": "Giặt sâu", "short": "SÂU", "time": 9, "effect": 3, "cost": 4, "heat": 3, "risk": "Làm hỏng vải có độ chịu nhiệt < 3 (Mũ, Khăn quàng, Đồ hóa trang, Váy, đồ cháy xém)", "icon": "ICO_014" }
   ],
   "dryModes": [
-    { "id": "DRY_001", "name": "Low Heat", "short": "LOW", "time": 7, "cost": 1, "heat": 1, "risk": "None" },
-    { "id": "DRY_002", "name": "High Heat", "short": "HIGH", "time": 4, "cost": 2, "heat": 2, "risk": "Damages fabrics with Heat Resistance < 2 (Silk Dress, burned items)" }
+    { "id": "DRY_001", "name": "Nhiệt thấp", "short": "THẤP", "time": 7, "cost": 1, "heat": 1, "risk": "Không có" },
+    { "id": "DRY_002", "name": "Nhiệt cao", "short": "CAO", "time": 4, "cost": 2, "heat": 2, "risk": "Làm hỏng vải có độ chịu nhiệt < 2 (Váy lụa, đồ cháy xém)" }
   ],
   "machines": [
-    { "id": "MAC_001", "name": "Cleaning Station", "kind": "station", "count": 1, "assetId": "MCH_001", "fixTime": 0 },
-    { "id": "MAC_002", "name": "Washing Machine A", "kind": "washer", "count": 1, "assetId": "MCH_002", "fixTime": 2.5 },
-    { "id": "MAC_003", "name": "Washing Machine B", "kind": "washer", "count": 1, "assetId": "MCH_002", "fixTime": 2.5 },
-    { "id": "MAC_004", "name": "Dryer", "kind": "dryer", "count": 1, "assetId": "MCH_003", "fixTime": 0 },
-    { "id": "MAC_005", "name": "Delivery Counter", "kind": "delivery", "count": 1, "assetId": "MCH_004", "time": 1.0 }
+    { "id": "MAC_001", "name": "Bàn xử lý vết bẩn", "kind": "station", "count": 1, "assetId": "MCH_001", "fixTime": 0 },
+    { "id": "MAC_002", "name": "Máy giặt A", "kind": "washer", "count": 1, "assetId": "MCH_002", "fixTime": 2.5 },
+    { "id": "MAC_003", "name": "Máy giặt B", "kind": "washer", "count": 1, "assetId": "MCH_002", "fixTime": 2.5 },
+    { "id": "MAC_004", "name": "Máy sấy", "kind": "dryer", "count": 1, "assetId": "MCH_003", "fixTime": 0 },
+    { "id": "MAC_005", "name": "Quầy trả đồ", "kind": "delivery", "count": 1, "assetId": "MCH_004", "time": 1.0 }
   ],
   "rules": {
     "basketSlots": 6,
@@ -588,11 +669,11 @@ window.GAME_DATA = {
     { "id": "ORD_T14", "customer": "CUS_003", "garment": "GAR_001", "stain": "STN_004" }
   ],
   "days": [
-    { "id": "DAY_001", "name": "Grand Opening", "orders": ["ORD_T01", "ORD_T04", "ORD_T02", "ORD_T05"], "firstSpawn": 3, "interval": 28, "length": 180, "patienceMult": 1.4, "goal": 55, "difficulty": "Very Easy", "newCustomers": ["CUS_002", "CUS_004"], "special": "Guided tutorial with the first order. Only Mud & Slime." },
-    { "id": "DAY_002", "name": "Cold Snap", "orders": ["ORD_T01", "ORD_T06", "ORD_T04", "ORD_T14", "ORD_T03"], "firstSpawn": 3, "interval": 26, "length": 180, "patienceMult": 1.25, "goal": 70, "difficulty": "Easy", "newCustomers": ["CUS_003"], "special": "Introduces ICE: thaw before washing or the washer jams." },
-    { "id": "DAY_003", "name": "Hot Headed", "orders": ["ORD_T08", "ORD_T02", "ORD_T07", "ORD_T09", "ORD_T05", "ORD_T10"], "firstSpawn": 3, "interval": 24, "length": 210, "patienceMult": 1.1, "goal": 90, "difficulty": "Medium", "newCustomers": ["CUS_001"], "special": "Heat-sensitive orders (Burn, Silk Dress): Gentle wash + Low dry only." },
-    { "id": "DAY_004", "name": "Night Shift", "orders": ["ORD_T11", "ORD_T06", "ORD_T08", "ORD_T12", "ORD_T04", "ORD_T03", "ORD_T13"], "firstSpawn": 3, "interval": 22, "length": 210, "patienceMult": 1.0, "goal": 115, "difficulty": "Hard", "newCustomers": ["CUS_005"], "special": "Shadow Dust requires Deep Clean; Shadow Cat is picky and pays most." },
-    { "id": "DAY_005", "name": "Monster Rush", "orders": ["ORD_T09", "ORD_T11", "ORD_T07", "ORD_T01", "ORD_T05", "ORD_T12", "ORD_T10", "ORD_T14", "ORD_T02"], "firstSpawn": 3, "interval": 18, "length": 240, "patienceMult": 0.9, "goal": 150, "difficulty": "Very Hard", "newCustomers": [], "special": "All five monsters, fastest arrivals, lowest patience." }
+    { "id": "DAY_001", "name": "Ngày khai trương", "orders": ["ORD_T01", "ORD_T04", "ORD_T02", "ORD_T05"], "firstSpawn": 3, "interval": 28, "length": 180, "patienceMult": 1.4, "goal": 55, "difficulty": "Rất dễ", "newCustomers": ["CUS_002", "CUS_004"], "special": "Có hướng dẫn chơi với đơn hàng đầu tiên. Chỉ có Bùn và Chất nhầy." },
+    { "id": "DAY_002", "name": "Đợt rét đậm", "orders": ["ORD_T01", "ORD_T06", "ORD_T04", "ORD_T14", "ORD_T03"], "firstSpawn": 3, "interval": 26, "length": 180, "patienceMult": 1.25, "goal": 70, "difficulty": "Dễ", "newCustomers": ["CUS_003"], "special": "Xuất hiện BĂNG: phải rã đông trước khi giặt, nếu không máy giặt sẽ kẹt." },
+    { "id": "DAY_003", "name": "Nóng nảy", "orders": ["ORD_T08", "ORD_T02", "ORD_T07", "ORD_T09", "ORD_T05", "ORD_T10"], "firstSpawn": 3, "interval": 24, "length": 210, "patienceMult": 1.1, "goal": 90, "difficulty": "Trung bình", "newCustomers": ["CUS_001"], "special": "Đơn chịu nhiệt kém (Cháy xém, Váy lụa): chỉ Giặt nhẹ + sấy Nhiệt thấp." },
+    { "id": "DAY_004", "name": "Ca đêm", "orders": ["ORD_T11", "ORD_T06", "ORD_T08", "ORD_T12", "ORD_T04", "ORD_T03", "ORD_T13"], "firstSpawn": 3, "interval": 22, "length": 210, "patienceMult": 1.0, "goal": 115, "difficulty": "Khó", "newCustomers": ["CUS_005"], "special": "Bụi Bóng Tối cần Giặt sâu; Mèo Bóng Đêm khó tính nhưng trả nhiều nhất." },
+    { "id": "DAY_005", "name": "Quái vật ùa tới", "orders": ["ORD_T09", "ORD_T11", "ORD_T07", "ORD_T01", "ORD_T05", "ORD_T12", "ORD_T10", "ORD_T14", "ORD_T02"], "firstSpawn": 3, "interval": 18, "length": 240, "patienceMult": 0.9, "goal": 150, "difficulty": "Rất khó", "newCustomers": [], "special": "Đủ cả năm quái vật, khách tới nhanh nhất, kiên nhẫn thấp nhất." }
   ]
 };
 
@@ -937,7 +1018,8 @@ window.GAME_DATA = {
   ['customers', 'garments', 'stains', 'tools', 'washModes', 'dryModes', 'orderTemplates', 'days'].forEach(function (k) { D[k].forEach(function (o) { BY[o.id] = o; }); });
   var R = D.rules;
   var ORDER_COLORS = ['#FF5D8F', '#2EC4B6', '#FFB703', '#7B2FF7', '#3D8BFF', '#FF8C42', '#2EC27E', '#E5383B', '#8E6CFF'];
-  var STATE_LABEL = { DIRTY: 'DIRTY', PRE_TREATED: 'PRE-TREATED', WASHING: 'WASHING', CLEAN: 'CLEAN · WET', DRYING: 'DRYING', READY: 'READY', DAMAGED: 'DAMAGED' };
+  var STATE_LABEL = { DIRTY: 'BẨN', PRE_TREATED: 'ĐÃ XỬ LÝ', WASHING: 'ĐANG GIẶT', CLEAN: 'SẠCH · ƯỚT', DRYING: 'ĐANG SẤY', READY: 'XONG', DAMAGED: 'HỎNG' };
+  var M_STATE_LABEL = { IDLE: 'RẢNH', WORKING: 'ĐANG CHẠY', COMPLETE: 'XONG', ERROR: 'LỖI' };
 
   function $(id) { return document.getElementById(id); }
   function mk(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
@@ -962,12 +1044,12 @@ window.GAME_DATA = {
   var save = loadSave();
   AU.setEnabled(save.settings.sound);
 
-  /* ================= LAYOUT / SCALE (16:9 responsive) ================= */
-  var stage = $('stage'), scale = 1;
+  /* ================= LAYOUT / SCALE (9:16 portrait, responsive) ================= */
+  var stage = $('stage'), scale = 1, SW = D.stage.width, SH = D.stage.height;
   function fit() {
     var W = window.innerWidth, H = window.innerHeight;
-    scale = Math.min(W / 1600, H / 900);
-    var tx = (W - 1600 * scale) / 2, ty = (H - 900 * scale) / 2;
+    scale = Math.min(W / SW, H / SH);
+    var tx = (W - SW * scale) / 2, ty = (H - SH * scale) / 2;
     stage.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')';
   }
   window.addEventListener('resize', fit); fit();
@@ -978,7 +1060,7 @@ window.GAME_DATA = {
   $('ico-clock').innerHTML = ART.icon.clock; $('ico-coin').innerHTML = ART.icon.coin; $('ico-star').innerHTML = ART.icon.star;
   $('ico-bell').innerHTML = ART.icon.bell; $('btn-pause').innerHTML = ART.icon.pause; $('ver').textContent = D.version;
   [['ico-clock'], ['ico-coin'], ['ico-star']].forEach(function (a) { var s = $(a[0]).querySelector('svg'); s.setAttribute('width', 26); s.setAttribute('height', 26); });
-  function refreshSoundBtn() { $('btn-sound').innerHTML = save.settings.sound ? ART.icon.soundOn : ART.icon.soundOff; $('pause-sound').textContent = save.settings.sound ? 'ON' : 'OFF'; }
+  function refreshSoundBtn() { $('btn-sound').innerHTML = save.settings.sound ? ART.icon.soundOn : ART.icon.soundOff; $('pause-sound').textContent = save.settings.sound ? 'BẬT' : 'TẮT'; }
   refreshSoundBtn();
   function toggleSound() { save.settings.sound = !save.settings.sound; AU.setEnabled(save.settings.sound); writeSave(); refreshSoundBtn(); AU.play('click'); }
   $('btn-sound').onclick = toggleSound; $('pause-sound').onclick = toggleSound;
@@ -992,7 +1074,7 @@ window.GAME_DATA = {
   function buildWasher(key, name, kind, asset, ui) {
     var e = mk('div', 'machine ' + kind);
     e.id = 'm-' + key; e.dataset.zone = key; e.dataset.state = 'IDLE'; e.dataset.asset = asset; e.dataset.ui = ui;
-    e.innerHTML = '<div class="m-label">' + name + ' <span class="m-state">IDLE</span></div>' +
+    e.innerHTML = '<div class="m-label">' + name + ' <span class="m-state">RẢNH</span></div>' +
       '<div class="m-body">' + (kind === 'dryer' ? '<div class="heatwave"><i style="left:8px"></i><i style="left:27px;animation-delay:.3s"></i><i style="left:46px;animation-delay:.6s"></i></div>' : '') +
       '<div class="m-panel"><div class="m-dial"></div><div class="m-display">--</div><div class="m-light"></div></div>' +
       '<div class="m-door" data-asset="' + (kind === 'dryer' ? 'MCH_003_DOOR' : 'MCH_002_DOOR') + '"><div class="m-drum"><div class="m-water"></div>' +
@@ -1006,21 +1088,21 @@ window.GAME_DATA = {
     var e = mk('div', 'machine station');
     e.id = 'm-station'; e.dataset.zone = 'station'; e.dataset.state = 'IDLE'; e.dataset.asset = 'MCH_001'; e.dataset.ui = 'UI_030';
     var tools = D.tools.map(function (t) {
-      return '<button class="tool-btn" data-tool="' + t.id + '" disabled data-ui="UI_031">' + ART.icon[t.id] + '<span>' + t.name + '</span><small>' + (t.cost ? '$' + t.cost + ' · ' : 'free · ') + t.time + 's</small></button>';
+      return '<button class="tool-btn" data-tool="' + t.id + '" disabled data-ui="UI_031">' + ART.icon[t.id] + '<span>' + t.name + '</span><small>' + (t.cost ? '$' + t.cost + ' · ' : 'miễn phí · ') + t.time + 's</small></button>';
     }).join('');
-    e.innerHTML = '<div class="m-label">CLEANING STATION <span class="m-state">IDLE</span></div>' +
+    e.innerHTML = '<div class="m-label">BÀN XỬ LÝ <span class="m-state">RẢNH</span></div>' +
       '<div class="st-rack" data-asset="PRP_003">' + tools + '</div>' +
       '<div class="st-table"><div class="st-fx"><i style="left:30%;top:40%"></i><i style="left:55%;top:55%;animation-delay:.3s"></i><i style="left:45%;top:30%;animation-delay:.6s"></i><i style="left:65%;top:38%;animation-delay:.45s"></i></div><div class="m-slot"></div></div>' +
       '<div class="st-legs"><i></i><i></i></div>' +
       '<div class="m-progress" data-ui="UI_032"><i></i></div><div class="m-hint"></div>';
     $('workzone').appendChild(e);
-    M.station = { key: 'station', kind: 'station', name: 'Cleaning Station', el: e, state: 'IDLE', g: null, t: 0, dur: 0, job: null, slot: e.querySelector('.m-slot') };
+    M.station = { key: 'station', kind: 'station', name: 'Bàn xử lý', el: e, state: 'IDLE', g: null, t: 0, dur: 0, job: null, slot: e.querySelector('.m-slot') };
     e.querySelectorAll('.tool-btn').forEach(function (b) { b.addEventListener('click', function () { chooseTool(b.dataset.tool); }); });
   })();
-  M['washer-0'] = buildWasher('washer-0', 'WASHER A', 'washer', 'MCH_002', 'UI_040');
-  M['washer-1'] = buildWasher('washer-1', 'WASHER B', 'washer', 'MCH_002', 'UI_040');
-  M.dryer = buildWasher('dryer', 'DRYER', 'dryer', 'MCH_003', 'UI_043');
-  M.delivery = { key: 'delivery', kind: 'delivery', name: 'Delivery Counter', el: $('delivery'), state: 'IDLE', g: null, t: 0, dur: 0, job: null, slot: $('delivery').querySelector('.m-slot') };
+  M['washer-0'] = buildWasher('washer-0', 'MÁY GIẶT A', 'washer', 'MCH_002', 'UI_040');
+  M['washer-1'] = buildWasher('washer-1', 'MÁY GIẶT B', 'washer', 'MCH_002', 'UI_040');
+  M.dryer = buildWasher('dryer', 'MÁY SẤY', 'dryer', 'MCH_003', 'UI_043');
+  M.delivery = { key: 'delivery', kind: 'delivery', name: 'Quầy trả đồ', el: $('delivery'), state: 'IDLE', g: null, t: 0, dur: 0, job: null, slot: $('delivery').querySelector('.m-slot') };
   var MACHINE_KEYS = ['station', 'washer-0', 'washer-1', 'dryer', 'delivery'];
 
   // click on errored washer = repair
@@ -1036,7 +1118,7 @@ window.GAME_DATA = {
 
   function setMState(m, st) {
     m.state = st; m.el.dataset.state = st;
-    var lab = m.el.querySelector('.m-state'); if (lab) lab.textContent = st;
+    var lab = m.el.querySelector('.m-state'); if (lab) lab.textContent = M_STATE_LABEL[st] || st;
     updateMachine(m);
   }
   function updateMachine(m) {
@@ -1047,24 +1129,24 @@ window.GAME_DATA = {
       var busy = m.state === 'WORKING';
       m.el.querySelectorAll('.tool-btn').forEach(function (b) { b.disabled = !(m.g && m.state === 'IDLE'); });
       m.el.classList.toggle('choose', !!(m.g && m.state === 'IDLE'));
-      if (m.state === 'IDLE') hint = m.g ? 'Pick a tool from the rack ↑' : 'Drop a dirty garment here to pre-treat.';
-      else if (busy) hint = { TOOL_001: 'Scrubbing mud…', TOOL_002: 'Dissolving slime…', TOOL_003: 'Thawing ice…' }[m.job] || 'Working…';
-      else if (m.state === 'COMPLETE') hint = m.msg || 'Done! Drag it to a washer.';
-      else if (m.state === 'ERROR') hint = m.msg || 'Wrong tool!';
+      if (m.state === 'IDLE') hint = m.g ? 'Chọn dụng cụ trên giá ↑' : 'Thả đồ bẩn vào đây để xử lý trước.';
+      else if (busy) hint = { TOOL_001: 'Đang chà bùn…', TOOL_002: 'Đang tẩy chất nhầy…', TOOL_003: 'Đang rã đông…' }[m.job] || 'Đang làm…';
+      else if (m.state === 'COMPLETE') hint = m.msg || 'Xong! Kéo vào máy giặt.';
+      else if (m.state === 'ERROR') hint = m.msg || 'Sai dụng cụ!';
       var fx = m.el.querySelector('.st-fx'); fx.className = 'st-fx fx-' + (m.job || '');
     } else if (m.kind === 'washer' || m.kind === 'dryer') {
-      if (m.state === 'IDLE') hint = m.g ? (m.msg || 'Choose a program.') : (m.kind === 'washer' ? 'Drop a garment, then choose a wash mode.' : 'Drop a CLEAN (wet) garment to dry it.');
-      else if (m.state === 'WORKING') hint = (m.kind === 'washer' ? 'Washing · ' : 'Drying · ') + BY[m.job].name;
-      else if (m.state === 'COMPLETE') { hint = m.msg || 'Done!'; disp = 'END'; prog = 1; }
+      if (m.state === 'IDLE') hint = m.g ? (m.msg || 'Chạm máy để chọn chế độ.') : (m.kind === 'washer' ? 'Thả đồ vào rồi chọn chế độ giặt.' : 'Thả đồ SẠCH (còn ướt) vào để sấy.');
+      else if (m.state === 'WORKING') hint = (m.kind === 'washer' ? 'Đang giặt · ' : 'Đang sấy · ') + BY[m.job].name;
+      else if (m.state === 'COMPLETE') { hint = m.msg || 'Xong!'; disp = 'XONG'; prog = 1; }
       else if (m.state === 'ERROR') {
-        disp = 'ERR';
-        if (m.repairing) { hint = 'Repairing…'; prog = m.t / m.dur; } else hint = m.msg || 'Error! Click to repair.';
+        disp = 'LỖI';
+        if (m.repairing) { hint = 'Đang sửa…'; prog = m.t / m.dur; } else hint = m.msg || 'Lỗi! Chạm để sửa.';
       }
     } else if (m.kind === 'delivery') {
-      if (m.state === 'IDLE') hint = 'Drag a READY garment here to hand it back.';
-      else if (m.state === 'WORKING') hint = 'Wrapping order…';
-      else if (m.state === 'COMPLETE') hint = m.msg || 'Delivered!';
-      else if (m.state === 'ERROR') hint = m.msg || 'Not ready!';
+      if (m.state === 'IDLE') hint = 'Kéo đồ đã XONG vào đây để trả khách.';
+      else if (m.state === 'WORKING') hint = 'Đang gói đồ…';
+      else if (m.state === 'COMPLETE') hint = m.msg || 'Đã trả!';
+      else if (m.state === 'ERROR') hint = m.msg || 'Chưa xong!';
     }
     var h = m.el.querySelector('.m-hint'); if (h && h.textContent !== hint) h.textContent = hint;
     var d = m.el.querySelector('.m-display'); if (d && d.textContent !== disp) d.textContent = disp;
@@ -1156,14 +1238,14 @@ window.GAME_DATA = {
     if (!G || G.paused || o.received || o.done || o.failed) { if (o.received) selectOrder(o); return; }
     if (G.tutorial && G.tutorial.step >= 0 && G.tutorial.step !== 0) return;
     var slot = G.basket.indexOf(null);
-    if (slot < 0) { toast('Laundry Basket is full!', 'err'); AU.play('error'); return; }
+    if (slot < 0) { toast('Giỏ đồ đã đầy!', 'err'); AU.play('error'); return; }
     o.received = true; o.el.classList.remove('new');
     var g = createGarment(o);
     placeInBasket(g, slot);
     setBubble(o);
     setExpr(o, 'happy', 1);
     AU.play('pick');
-    floatText(rectOf(o.el), 'Order #' + o.n, 'info');
+    floatText(rectOf(o.el), 'Đơn #' + o.n, 'info');
     selectOrder(o);
     tutEvent('receive');
   }
@@ -1177,7 +1259,7 @@ window.GAME_DATA = {
     var row = $('ticket-row');
     if (!G) { row.innerHTML = ''; $('detail').innerHTML = ''; return; }
     var act = G.orders.filter(function (o) { return o.received && !o.done && !o.failed; });
-    row.innerHTML = act.length ? '' : '<span style="color:#9C95C9;font-size:13px">No active orders</span>';
+    row.innerHTML = act.length ? '' : '<span style="color:#9C95C9;font-size:15px">Chưa có đơn nào</span>';
     act.forEach(function (o) {
       var c = mk('button', 'tchip' + (G.selected === o ? ' sel' : ''), '<i style="background:' + o.color + '"></i>#' + o.n + ' ' + o.gdef.name);
       c.dataset.ui = 'UI_061';
@@ -1185,24 +1267,24 @@ window.GAME_DATA = {
       row.appendChild(c);
     });
     var o = G.selected, det = $('detail');
-    if (!o || o.done || o.failed || !o.g) { det.innerHTML = '<div id="detail-empty" style="grid-column:1/-1">Click a customer to take an order.<br>Click a garment to inspect it.</div>'; return; }
+    if (!o || o.done || o.failed || !o.g) { det.innerHTML = '<div id="detail-empty" style="grid-column:1/-1">Chạm vào khách để nhận đơn.<br>Chạm vào món đồ để kiểm tra.</div>'; return; }
     var g = o.g, tol = heatTol(g), st = g.state;
     var pre = o.stain.pretreat ? BY[o.stain.pretreat] : null;
     var washDone = ['CLEAN', 'DRYING', 'READY'].indexOf(st) >= 0, dryDone = st === 'READY';
     function step(lbl, cls) { return '<span class="' + cls + '">' + lbl + '</span>'; }
-    var steps = step('RECEIVE', 'done') +
-      step(pre ? 'PRE-TREAT' : 'NO PRE-TREAT', pre ? (g.pretreated ? 'done' : (st === 'DAMAGED' ? 'bad' : 'now')) : 'done') +
-      step('WASH', st === 'DAMAGED' && !washDone ? 'bad' : washDone ? 'done' : st === 'WASHING' ? 'now' : '') +
-      step('DRY', dryDone ? 'done' : st === 'DRYING' ? 'now' : '') +
-      step('DELIVER', (st === 'READY' || st === 'DAMAGED') ? 'now' : '');
+    var steps = step('NHẬN', 'done') +
+      step(pre ? 'XỬ LÝ' : 'KHÔNG XỬ LÝ', pre ? (g.pretreated ? 'done' : (st === 'DAMAGED' ? 'bad' : 'now')) : 'done') +
+      step('GIẶT', st === 'DAMAGED' && !washDone ? 'bad' : washDone ? 'done' : st === 'WASHING' ? 'now' : '') +
+      step('SẤY', dryDone ? 'done' : st === 'DRYING' ? 'now' : '') +
+      step('TRẢ', (st === 'READY' || st === 'DAMAGED') ? 'now' : '');
     det.innerHTML =
       '<div class="dpic" data-ui="UI_063">' + ART.garment(g.def.id, g.stain.id, svgOpts(g)) + '</div>' +
       '<div><h3>#' + o.n + ' · ' + g.def.name + '</h3><div class="meta">' + o.c.name + ' · ' + g.def.material + ' · ' + o.id + '</div>' +
-      '<div class="row"><b>Stain</b>' + ART.stainIcon(o.stain.id, 18) + ' ' + o.stain.name + (g.stillDirty ? ' <span class="gstate DAMAGED">STILL DIRTY</span>' : '') + '</div>' +
-      '<div class="row"><b>Max heat</b>' + ART.heatPips(tol) + (o.stain.heatCap ? ' <small style="color:#FF9A9A">(burned!)</small>' : '') + '</div>' +
-      '<div class="row"><b>Chem res.</b>' + ART.heatPips(g.def.chemRes) + '</div>' +
-      '<div class="row"><b>Patience</b><span id="det-pat">' + Math.ceil(o.patience) + 's</span></div></div>' +
-      '<div class="rule" data-ui="UI_064"><b>' + o.stain.name + ':</b> ' + o.stain.method + '. <span style="color:#C9C3EE">Care label: max heat ' + tol + ' (Gentle/Low = 1, Normal/High = 2, Deep = 3).</span></div>' +
+      '<div class="row"><b>Vết bẩn</b>' + ART.stainIcon(o.stain.id, 18) + ' ' + o.stain.name + (g.stillDirty ? ' <span class="gstate DAMAGED">CÒN BẨN</span>' : '') + '</div>' +
+      '<div class="row"><b>Nhiệt tối đa</b>' + ART.heatPips(tol) + (o.stain.heatCap ? ' <small style="color:#FF9A9A">(cháy xém!)</small>' : '') + '</div>' +
+      '<div class="row"><b>Bền hóa chất</b>' + ART.heatPips(g.def.chemRes) + '</div>' +
+      '<div class="row"><b>Kiên nhẫn</b><span id="det-pat">' + Math.ceil(o.patience) + 's</span></div></div>' +
+      '<div class="rule" data-ui="UI_064"><b>' + o.stain.name + ':</b> ' + o.stain.method + '. <span style="color:#C9C3EE">Nhãn giặt: nhiệt tối đa ' + tol + ' (Nhẹ/Thấp = 1, Thường/Cao = 2, Sâu = 3).</span></div>' +
       '<div class="steps" data-ui="UI_065">' + steps + '</div>';
   }
 
@@ -1224,7 +1306,7 @@ window.GAME_DATA = {
   function renderGarment(g) {
     g.el.innerHTML = ART.garment(g.def.id, g.stain.id, svgOpts(g)) +
       '<div class="ginfo"><span class="otag" style="background:' + g.order.color + '">#' + g.order.n + ' ' + g.order.c.name.split(' ')[0] + '</span><span class="gname">' + g.def.name + '</span>' +
-      '<span class="gstate ' + g.state + '">' + (g.stillDirty && g.state !== 'DAMAGED' ? 'STILL DIRTY' : STATE_LABEL[g.state]) + '</span></div>' +
+      '<span class="gstate ' + g.state + '">' + (g.stillDirty && g.state !== 'DAMAGED' ? 'CÒN BẨN' : STATE_LABEL[g.state]) + '</span></div>' +
       (g.state === 'READY' ? '<span class="flag">' + ART.icon.check + '</span>' : g.state === 'DAMAGED' ? '<span class="flag">' + ART.icon.cross + '</span>' : '');
     g.el.classList.toggle('selected', G && G.selected === g.order);
     if (G && G.selected === g.order) renderOrders();
@@ -1261,33 +1343,33 @@ window.GAME_DATA = {
     var st = g.state;
     if (g.loc && g.loc.type === zone) return { ok: false, same: true };
     if (zone === 'basket') {
-      if (G.basket.indexOf(null) < 0) return { ok: false, reason: 'Basket is full' };
+      if (G.basket.indexOf(null) < 0) return { ok: false, reason: 'Giỏ đồ đã đầy' };
       return { ok: true };
     }
     var m = M[zone];
-    if (m.g) return { ok: false, reason: m.name + ' is busy' };
-    if (m.state === 'ERROR') return { ok: false, reason: m.name + ' is jammed - click it to repair' };
-    if (m.state === 'WORKING') return { ok: false, reason: m.name + ' is busy' };
+    if (m.g) return { ok: false, reason: m.name + ' đang bận' };
+    if (m.state === 'ERROR') return { ok: false, reason: m.name + ' bị kẹt - chạm vào để sửa' };
+    if (m.state === 'WORKING') return { ok: false, reason: m.name + ' đang bận' };
     if (zone === 'station') {
-      if (st === 'DAMAGED') return { ok: false, reason: 'Damaged clothes can only be delivered' };
-      if (st !== 'DIRTY' && st !== 'PRE_TREATED') return { ok: false, reason: 'Already clean - no pre-treat needed' };
+      if (st === 'DAMAGED') return { ok: false, reason: 'Đồ đã hỏng chỉ có thể trả cho khách' };
+      if (st !== 'DIRTY' && st !== 'PRE_TREATED') return { ok: false, reason: 'Đã sạch - không cần xử lý trước' };
       return { ok: true };
     }
     if (m.kind === 'washer') {
-      if (st === 'DAMAGED') return { ok: false, reason: 'Damaged clothes can only be delivered' };
-      if (st !== 'DIRTY' && st !== 'PRE_TREATED') return { ok: false, reason: 'Already washed' };
+      if (st === 'DAMAGED') return { ok: false, reason: 'Đồ đã hỏng chỉ có thể trả cho khách' };
+      if (st !== 'DIRTY' && st !== 'PRE_TREATED') return { ok: false, reason: 'Đã giặt rồi' };
       return { ok: true };
     }
     if (zone === 'dryer') {
       if (st === 'CLEAN') return { ok: true };
-      if (st === 'READY') return { ok: false, reason: 'Already dry - deliver it!' };
-      if (st === 'DAMAGED') return { ok: false, reason: 'Damaged clothes can only be delivered' };
-      return { ok: false, reason: 'Wash it first! Only CLEAN (wet) clothes go in the dryer' };
+      if (st === 'READY') return { ok: false, reason: 'Đã khô rồi - trả cho khách đi!' };
+      if (st === 'DAMAGED') return { ok: false, reason: 'Đồ đã hỏng chỉ có thể trả cho khách' };
+      return { ok: false, reason: 'Giặt trước đã! Chỉ đồ SẠCH (còn ướt) mới vào máy sấy' };
     }
     if (zone === 'delivery') {
       if (st === 'READY' || st === 'DAMAGED') return { ok: true };
-      if (st === 'CLEAN') return { ok: false, reason: 'Still wet - dry it first!' };
-      return { ok: false, reason: 'Not clean yet - customers want READY clothes' };
+      if (st === 'CLEAN') return { ok: false, reason: 'Còn ướt - sấy trước đã!' };
+      return { ok: false, reason: 'Chưa sạch - khách chỉ nhận đồ đã XONG' };
     }
     return { ok: false };
   }
@@ -1306,17 +1388,17 @@ window.GAME_DATA = {
     closePicker(m);
     var list = m.kind === 'washer' ? D.washModes : D.dryModes;
     var p = mk('div', 'm-picker'); p.dataset.ui = m.kind === 'washer' ? 'UI_042' : 'UI_044';
-    var html = '<h4>' + (m.kind === 'washer' ? 'Choose wash mode' : 'Choose dryer heat') + '</h4>';
+    var html = '<h4>' + (m.kind === 'washer' ? 'Chọn chế độ giặt' : 'Chọn nhiệt độ sấy') + '</h4>';
     list.forEach(function (md) {
-      html += '<button class="pick-btn" data-mode="' + md.id + '">' + ART.icon[md.id] + '<span><b>' + md.name + '</b><small>Heat ' + ART.heatPips(md.heat) + ' · ' + md.time + 's' + (md.effect ? ' · Clean ' + md.effect + '/3' : '') + '</small></span><span class="cost">$' + md.cost + '</span></button>';
+      html += '<button class="pick-btn" data-mode="' + md.id + '">' + ART.icon[md.id] + '<span><b>' + md.name + '</b><small>Nhiệt ' + ART.heatPips(md.heat) + ' · ' + md.time + 's' + (md.effect ? ' · Sạch ' + md.effect + '/3' : '') + '</small></span><span class="cost">$' + md.cost + '</span></button>';
     });
-    html += '<button class="pick-cancel">Cancel · take it out</button>';
+    html += '<button class="pick-cancel">Hủy · lấy đồ ra</button>';
     p.innerHTML = html;
     p.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
     p.querySelectorAll('.pick-btn').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); startProgram(m, b.dataset.mode); }); });
     p.querySelector('.pick-cancel').addEventListener('click', function (e) {
       e.stopPropagation(); closePicker(m);
-      if (m.g && G.basket.indexOf(null) >= 0) placeInBasket(m.g); else { m.msg = 'Click the machine to choose a program.'; updateMachine(m); }
+      if (m.g && G.basket.indexOf(null) >= 0) placeInBasket(m.g); else { m.msg = 'Chạm vào máy để chọn chế độ.'; updateMachine(m); }
     });
     m.el.appendChild(p);
   }
@@ -1356,7 +1438,7 @@ window.GAME_DATA = {
     if (m.kind === 'washer') {
       if (m.jam) {
         m.jam = false; g.order.mistakes++; setGState(g, g.pretreated ? 'PRE_TREATED' : 'DIRTY');
-        m.msg = 'JAMMED by a frozen garment! Click to repair.'; setMState(m, 'ERROR'); errorFx(m, 'Frozen solid! The washer jammed - thaw it first.');
+        m.msg = 'KẸT vì đồ đông cứng! Chạm để sửa.'; setMState(m, 'ERROR'); errorFx(m, 'Đông cứng! Máy giặt bị kẹt - phải rã đông trước.');
         return;
       }
       var r = resolveWash(g, BY[m.job]); m.msg = r.msg;
@@ -1366,36 +1448,36 @@ window.GAME_DATA = {
     }
     if (m.kind === 'dryer') {
       var md = BY[m.job];
-      if (md.heat > heatTol(g)) { g.order.mistakes++; setGState(g, 'DAMAGED'); m.msg = 'Too hot! Fabric shrank & scorched.'; setMState(m, 'COMPLETE'); errorFx(m, m.msg); }
-      else { setGState(g, 'READY'); m.msg = 'Dry & fluffy! Deliver it.'; setMState(m, 'COMPLETE'); AU.play('done'); sparkAt(rectOf(m.el), 12, '#FFD23F'); }
+      if (md.heat > heatTol(g)) { g.order.mistakes++; setGState(g, 'DAMAGED'); m.msg = 'Quá nóng! Vải bị co và cháy xém.'; setMState(m, 'COMPLETE'); errorFx(m, m.msg); }
+      else { setGState(g, 'READY'); m.msg = 'Khô và mềm! Trả cho khách thôi.'; setMState(m, 'COMPLETE'); AU.play('done'); sparkAt(rectOf(m.el), 12, '#FFD23F'); }
       return;
     }
     if (m.kind === 'delivery') { deliver(o); return; }
   }
   function resolvePretreat(g, t) {
     var o = g.order;
-    if (t.id === 'TOOL_002' && g.def.chemRes < t.chemLevel) { o.mistakes++; setGState(g, 'DAMAGED'); return { kind: 'damaged', msg: 'Solvent bleached the delicate ' + g.def.material + '!' }; }
+    if (t.id === 'TOOL_002' && g.def.chemRes < t.chemLevel) { o.mistakes++; setGState(g, 'DAMAGED'); return { kind: 'damaged', msg: 'Dung dịch tẩy làm bạc màu vải ' + g.def.material + ' mỏng manh!' }; }
     if (t.treats === g.stain.id && !g.pretreated) {
       g.pretreated = true; if (g.frozen) g.frozen = false; g.stillDirty = false;
       setGState(g, 'PRE_TREATED');
-      return { kind: 'ok', msg: { TOOL_001: 'Mud scrubbed off! Now wash it.', TOOL_002: 'Slime dissolved! Now wash it.', TOOL_003: 'Thawed! Now wash it.' }[t.id] };
+      return { kind: 'ok', msg: { TOOL_001: 'Đã chà sạch bùn! Giờ đem giặt.', TOOL_002: 'Đã tẩy chất nhầy! Giờ đem giặt.', TOOL_003: 'Đã rã đông! Giờ đem giặt.' }[t.id] };
     }
     o.mistakes++;
-    if (t.treats === g.stain.id && g.pretreated) return { kind: 'wrong', msg: 'Already pre-treated - wash it!' };
-    if (t.id === 'TOOL_001' && g.frozen) return { kind: 'wrong', msg: 'Too frozen to scrub! Use the Thaw Lamp.' };
-    return { kind: 'wrong', msg: 'No effect on ' + g.stain.name + '! Wrong tool.' };
+    if (t.treats === g.stain.id && g.pretreated) return { kind: 'wrong', msg: 'Đã xử lý rồi - đem giặt đi!' };
+    if (t.id === 'TOOL_001' && g.frozen) return { kind: 'wrong', msg: 'Đông cứng quá, không chà được! Dùng Đèn rã đông.' };
+    return { kind: 'wrong', msg: 'Không có tác dụng với ' + g.stain.name + '! Sai dụng cụ.' };
   }
   function resolveWash(g, md) {
     var o = g.order, s = g.stain;
-    if (md.heat > heatTol(g)) { o.mistakes++; setGState(g, 'DAMAGED'); return { kind: 'bad', msg: 'Too hot for this fabric - DAMAGED!' }; }
+    if (md.heat > heatTol(g)) { o.mistakes++; setGState(g, 'DAMAGED'); return { kind: 'bad', msg: 'Quá nóng với loại vải này - HỎNG!' }; }
     if ((s.pretreat && !g.pretreated) || md.effect < s.reqEffect) {
       o.mistakes++; g.stillDirty = true;
       setGState(g, g.pretreated ? 'PRE_TREATED' : 'DIRTY');
-      var why = (s.pretreat && !g.pretreated) ? 'needs ' + BY[s.pretreat].name + ' first' : 'needs a stronger wash';
-      return { kind: 'bad', msg: 'Still dirty! ' + s.name + ' ' + why + '. Click to re-wash or take it out.' };
+      var why = (s.pretreat && !g.pretreated) ? 'cần ' + BY[s.pretreat].name + ' trước' : 'cần giặt mạnh hơn';
+      return { kind: 'bad', msg: 'Vẫn còn bẩn! ' + s.name + ' ' + why + '. Chạm máy để giặt lại hoặc lấy đồ ra.' };
     }
     g.stillDirty = false; g.cleaned = true; setGState(g, 'CLEAN');
-    return { kind: 'ok', msg: 'Clean! Drag it to the dryer.' };
+    return { kind: 'ok', msg: 'Sạch rồi! Kéo sang máy sấy.' };
   }
   function errorFx(m, msg) {
     AU.play('error'); toast(msg, 'err');
@@ -1418,7 +1500,7 @@ window.GAME_DATA = {
     o.done = true; o.stars = stars; o.pay = pay;
     G.revenue += pay; G.stars += stars; G.completed++;
     removeGarment(g);
-    m.msg = damaged ? 'Delivered (damaged)…' : 'Delivered! ' + '★'.repeat(stars);
+    m.msg = damaged ? 'Đã trả (bị hỏng)…' : 'Đã trả! ' + '★'.repeat(stars);
     setMState(m, 'COMPLETE'); m.errT = 1.0;
     var expr = damaged ? 'angry' : stars >= 2 ? 'happy' : 'sad';
     setExpr(o, expr, 3);
@@ -1427,7 +1509,7 @@ window.GAME_DATA = {
     floatText({ x: r.x, y: r.y + 20, w: r.w, h: 0 }, '+$' + pay + '  ' + '★'.repeat(stars) + '☆'.repeat(3 - stars), stars >= 2 ? 'good' : 'bad');
     coinBurst(r, Math.min(8, 2 + stars * 2));
     AU.play(stars >= 2 ? 'coin' : 'angry');
-    if (stars === 3) toast('Perfect order! +' + Math.round(R.tip3Star * 100) + '% tip', 'ok');
+    if (stars === 3) toast('Đơn hoàn hảo! Thêm ' + Math.round(R.tip3Star * 100) + '% tiền tip', 'ok');
     setTimeout(function () { customerLeave(o); }, 1500);
     if (G.selected === o) G.selected = null;
     renderOrders(); updateHUD();
@@ -1437,8 +1519,8 @@ window.GAME_DATA = {
     o.failed = true; G.failed++;
     if (o.g) removeGarment(o.g);
     setExpr(o, 'angry', 5); say(o, o.c.lines.angry); AU.play('angry');
-    var r = rectOf(o.el); floatText({ x: r.x, y: r.y + 30, w: r.w, h: 0 }, 'Order failed!', 'bad');
-    toast(o.c.name + ' left angry - order #' + o.n + ' failed', 'err');
+    var r = rectOf(o.el); floatText({ x: r.x, y: r.y + 30, w: r.w, h: 0 }, 'Hỏng đơn!', 'bad');
+    toast(o.c.name + ' bỏ đi trong tức giận - đơn #' + o.n + ' thất bại', 'err');
     setTimeout(function () { customerLeave(o); }, 1200);
     if (G.selected === o) G.selected = null;
     renderOrders(); updateHUD();
@@ -1449,7 +1531,7 @@ window.GAME_DATA = {
   function updateHUD() {
     if (!G) return;
     var t = G.day.length - G.elapsed;
-    $('hud-day').textContent = 'Day ' + G.dayNum;
+    $('hud-day').textContent = 'Ngày ' + G.dayNum;
     var ht = $('hud-time'); ht.textContent = fmtTime(t); ht.classList.toggle('warn', t < 30);
     $('hud-money').textContent = money(net());
     $('hud-stars').textContent = G.stars;
@@ -1595,7 +1677,7 @@ window.GAME_DATA = {
       } else if (m.state === 'ERROR') {
         if (m.repairing) {
           m.t += dt;
-          if (m.t >= m.dur) { m.repairing = false; m.job = null; m.msg = m.g ? 'Repaired. Take it out & thaw it first!' : ''; setMState(m, 'IDLE'); AU.play('done'); }
+          if (m.t >= m.dur) { m.repairing = false; m.job = null; m.msg = m.g ? 'Đã sửa xong. Lấy đồ ra và rã đông trước!' : ''; setMState(m, 'IDLE'); AU.play('done'); }
           else updateMachine(m);
         } else if (m.errT > 0) { m.errT -= dt; if (m.errT <= 0) { m.msg = ''; setMState(m, 'IDLE'); } }
       } else if (m.state === 'COMPLETE' && m.kind === 'delivery') {
@@ -1633,20 +1715,20 @@ window.GAME_DATA = {
     for (var i = 1; i <= 3; i++) stars += '<span>' + (i <= dayStars ? ART.icon.star.replace('<svg', '<svg class="on" style="animation-delay:' + (i * 0.2) + 's"') : ART.icon.starEmpty) + '</span>';
     var isLast = G.dayNum >= D.days.length;
     $('summary-card').innerHTML =
-      '<h2>Day ' + G.dayNum + ' Complete</h2><p>' + G.day.name + '</p>' +
+      '<h2>Hoàn thành Ngày ' + G.dayNum + '</h2><p>' + G.day.name + '</p>' +
       '<div class="bigstars" data-ui="UI_081">' + stars + '</div>' +
-      '<div class="verdict ' + (pass ? 'pass' : 'fail') + '" data-ui="UI_082">' + (pass ? 'Goal reached! ' + money(n) + ' / $' + G.day.goal : 'Goal missed: ' + money(n) + ' / $' + G.day.goal) + '</div>' +
+      '<div class="verdict ' + (pass ? 'pass' : 'fail') + '" data-ui="UI_082">' + (pass ? 'Đạt mục tiêu! ' + money(n) + ' / $' + G.day.goal : 'Chưa đạt mục tiêu: ' + money(n) + ' / $' + G.day.goal) + '</div>' +
       '<div class="sum-grid" data-ui="UI_083">' +
-      '<div><small>Total Customers</small><b>' + G.total + '</b></div>' +
-      '<div class="good"><small>Completed Orders</small><b>' + G.completed + '</b></div>' +
-      '<div class="bad"><small>Failed Orders</small><b>' + G.failed + '</b></div>' +
-      '<div class="gold"><small>Total Revenue</small><b>$' + Math.round(G.revenue) + '</b><small>costs -$' + Math.round(G.costs) + ' · net ' + money(n) + '</small></div>' +
-      '<div class="gold"><small>Total Stars</small><b>' + G.stars + ' / ' + (G.total * 3) + '</b></div>' +
-      '<div><small>Customer Satisfaction</small><b>' + sat + '%</b></div></div>' +
-      (isLast && pass ? '<p style="color:#7CF0B5">You cleared all 5 days of the prototype! Replay any day to beat your best.</p>' : !pass ? '<p>Earn at least $' + G.day.goal + ' net to unlock the next day.</p>' : '') +
-      '<div><button class="btn" id="sum-next" data-ui="UI_084"' + (pass && !isLast ? '' : ' disabled') + '>NEXT DAY</button>' +
-      '<button class="btn alt" id="sum-replay" data-ui="UI_085">REPLAY</button>' +
-      '<button class="btn ghost-btn" id="sum-menu" data-ui="UI_086">MAIN MENU</button></div>';
+      '<div><small>Tổng số khách</small><b>' + G.total + '</b></div>' +
+      '<div class="good"><small>Đơn hoàn thành</small><b>' + G.completed + '</b></div>' +
+      '<div class="bad"><small>Đơn thất bại</small><b>' + G.failed + '</b></div>' +
+      '<div class="gold"><small>Tổng doanh thu</small><b>$' + Math.round(G.revenue) + '</b><small>chi phí -$' + Math.round(G.costs) + ' · ròng ' + money(n) + '</small></div>' +
+      '<div class="gold"><small>Tổng số sao</small><b>' + G.stars + ' / ' + (G.total * 3) + '</b></div>' +
+      '<div><small>Độ hài lòng</small><b>' + sat + '%</b></div></div>' +
+      (isLast && pass ? '<p style="color:#7CF0B5">Bạn đã vượt qua cả 5 ngày của prototype! Chơi lại bất kỳ ngày nào để phá kỷ lục.</p>' : !pass ? '<p>Kiếm ít nhất $' + G.day.goal + ' tiền ròng để mở khóa ngày tiếp theo.</p>' : '') +
+      '<div><button class="btn" id="sum-next" data-ui="UI_084"' + (pass && !isLast ? '' : ' disabled') + '>NGÀY TIẾP</button>' +
+      '<button class="btn alt" id="sum-replay" data-ui="UI_085">CHƠI LẠI</button>' +
+      '<button class="btn ghost-btn" id="sum-menu" data-ui="UI_086">MENU CHÍNH</button></div>';
     show('summary');
     var dn = G.dayNum;
     $('sum-next').onclick = function () { AU.play('click'); startDay(dn + 1); };
@@ -1668,10 +1750,10 @@ window.GAME_DATA = {
   function renderMenu() {
     $('menu-cast').innerHTML = D.customers.map(function (c) { return '<div title="' + c.name + '">' + ART.character(c.id, 'idle') + '</div>'; }).join('');
     var started = save.plays > 0 || save.unlockedDay > 1 || save.tutorialDone;
-    $('btn-continue').textContent = started ? 'CONTINUE · DAY ' + Math.min(save.currentDay, D.days.length) : 'PLAY';
+    $('btn-continue').textContent = started ? 'CHƠI TIẾP · NGÀY ' + Math.min(save.currentDay, D.days.length) : 'CHƠI';
     $('btn-new').classList.toggle('hidden', !started);
     var tot = 0, st = 0; for (var k in save.best) tot += save.best[k]; for (var j in save.dayStars) st += save.dayStars[j];
-    $('menu-progress').textContent = started ? 'Unlocked: Day ' + save.unlockedDay + '/5 · Best total earnings $' + Math.round(tot) + ' · Day stars ' + st + '/15' : 'Run a laundry shop for monsters!';
+    $('menu-progress').textContent = started ? 'Đã mở: Ngày ' + save.unlockedDay + '/5 · Tổng thu nhập tốt nhất $' + Math.round(tot) + ' · Sao ' + st + '/15' : 'Mở tiệm giặt là cho quái vật!';
   }
   (function bubblesBg() {
     var h = '';
@@ -1682,12 +1764,12 @@ window.GAME_DATA = {
     $('days-grid').innerHTML = D.days.map(function (d, i) {
       var n = i + 1, locked = n > save.unlockedDay, ds = save.dayStars['d' + n] || 0, st = '';
       for (var k = 1; k <= 3; k++) st += k <= ds ? ART.icon.star : ART.icon.starEmpty;
-      return '<button class="daybtn" data-day="' + n + '"' + (locked ? ' disabled' : '') + '><b>Day ' + n + '</b><span>' + d.name + '</span><span>' + d.difficulty + ' · goal $' + d.goal + '</span><div class="dstars">' + st + '</div>' + (locked ? '<span>🔒 locked</span>' : '') + '</button>';
+      return '<button class="daybtn" data-day="' + n + '"' + (locked ? ' disabled' : '') + '><b>Ngày ' + n + '</b><span>' + d.name + '</span><span>' + d.difficulty + ' · mục tiêu $' + d.goal + '</span><div class="dstars">' + st + '</div>' + (locked ? '<span>🔒 chưa mở</span>' : '') + '</button>';
     }).join('');
     $('days-grid').querySelectorAll('.daybtn').forEach(function (b) { b.onclick = function () { AU.play('click'); startDay(+b.dataset.day); }; });
   }
   function renderHowto() {
-    $('stain-table').innerHTML = '<tr><th>Stain</th><th>Customer</th><th>What to do</th><th>If you get it wrong</th></tr>' + D.stains.map(function (s) {
+    $('stain-table').innerHTML = '<tr><th>Vết bẩn</th><th>Khách</th><th>Cách xử lý</th><th>Nếu làm sai</th></tr>' + D.stains.map(function (s) {
       var c = D.customers.filter(function (x) { return x.stain === s.id; })[0];
       return '<tr><td>' + ART.stainIcon(s.id, 18) + ' ' + s.name + '</td><td>' + c.name + '</td><td>' + s.method + '</td><td>' + s.failure + '</td></tr>';
     }).join('');
@@ -1701,13 +1783,13 @@ window.GAME_DATA = {
     var d = G.day;
     var news = d.newCustomers.map(function (cid) {
       var c = BY[cid], s = BY[c.stain];
-      return '<div class="intro-new">' + ART.character(cid, 'happy') + '<div><h3>New customer: ' + c.name + '</h3><p>' + c.personality + '.</p><p>' + ART.stainIcon(s.id, 18) + ' <b>' + s.name + '</b> - ' + s.method + '.</p><p style="color:#FF9A9A">' + s.failure + '.</p></div></div>';
+      return '<div class="intro-new">' + ART.character(cid, 'happy') + '<div><h3>Khách mới: ' + c.name + '</h3><p>' + c.personality + '.</p><p>' + ART.stainIcon(s.id, 18) + ' <b>' + s.name + '</b> - ' + s.method + '.</p><p style="color:#FF9A9A">' + s.failure + '.</p></div></div>';
     }).join('');
-    $('dayintro-card').innerHTML = '<h2>Day ' + n + ' · ' + d.name + '</h2>' +
-      '<p class="goal-line">Goal: earn <b>$' + d.goal + '</b> net · <b>' + d.orders.length + '</b> customers · <b>' + fmtTime(d.length) + '</b> shift · ' + d.difficulty + '</p>' +
+    $('dayintro-card').innerHTML = '<h2>Ngày ' + n + ' · ' + d.name + '</h2>' +
+      '<p class="goal-line">Mục tiêu: kiếm <b>$' + d.goal + '</b> tiền ròng · <b>' + d.orders.length + '</b> khách · ca <b>' + fmtTime(d.length) + '</b> · ' + d.difficulty + '</p>' +
       '<p>' + d.special + '</p>' + news +
-      '<button class="btn" id="intro-start">' + (G.tutorial ? 'START TUTORIAL' : 'OPEN SHOP') + '</button>' +
-      (G.tutorial ? '<button class="btn ghost-btn" id="intro-skip">SKIP TUTORIAL</button>' : '') +
+      '<button class="btn" id="intro-start">' + (G.tutorial ? 'BẮT ĐẦU HƯỚNG DẪN' : 'MỞ CỬA TIỆM') + '</button>' +
+      (G.tutorial ? '<button class="btn ghost-btn" id="intro-skip">BỎ QUA HƯỚNG DẪN</button>' : '') +
       '<button class="btn ghost-btn small" id="intro-back">MENU</button>';
     show('dayintro');
     save.currentDay = n; writeSave();
@@ -1730,13 +1812,13 @@ window.GAME_DATA = {
   $('btn-continue').onclick = function () { AU.unlock(); AU.play('click'); startDay(Math.min(save.currentDay, save.unlockedDay)); };
   $('btn-new').onclick = function () {
     AU.play('click');
-    confirmBox('Start a new game?', 'This erases your saved progress and starts again from Day 1 with the tutorial.', function () { var snd = save.settings.sound; save = defaultSave(); save.settings.sound = snd; writeSave(); startDay(1); });
+    confirmBox('Chơi lại từ đầu?', 'Tiến trình đã lưu sẽ bị xóa và bạn bắt đầu lại từ Ngày 1 cùng phần hướng dẫn.', function () { var snd = save.settings.sound; save = defaultSave(); save.settings.sound = snd; writeSave(); startDay(1); });
   };
   $('btn-days').onclick = function () { AU.play('click'); renderDays(); show('days'); };
   $('btn-howto').onclick = function () { AU.play('click'); returnTo = 'menu'; renderHowto(); show('howto'); };
   $('btn-reset').onclick = function () {
     AU.play('click');
-    confirmBox('Reset save?', 'All progress, best scores and settings stored in this browser will be erased.', function () { save = defaultSave(); writeSave(); AU.setEnabled(true); refreshSoundBtn(); toast('Save data reset', 'ok'); toMenu(); });
+    confirmBox('Xóa dữ liệu lưu?', 'Toàn bộ tiến trình, điểm cao nhất và cài đặt lưu trong trình duyệt này sẽ bị xóa.', function () { save = defaultSave(); writeSave(); AU.setEnabled(true); refreshSoundBtn(); toast('Đã xóa dữ liệu lưu', 'ok'); toMenu(); });
   };
   document.querySelectorAll('[data-back]').forEach(function (b) { b.onclick = function () { AU.play('click'); if (returnTo === 'pause') show('pause'); else toMenu(); }; });
   function confirmBox(title, text, yes) {
@@ -1758,14 +1840,14 @@ window.GAME_DATA = {
 
   /* ================= TUTORIAL ================= */
   var TUT = [
-    { ev: 'receive', target: function () { return $('spot-0'); }, box: [460, 110], title: 'A customer arrived!', text: 'The Mud Golem needs help. <b>Click the customer</b> to receive the order.' },
-    { ev: 'inspect', target: function () { return $('basket'); }, box: [700, 330], title: 'Inspect the garment', text: 'The muddy Pants landed in the Laundry Basket. <b>Click it</b> to inspect the stain and care label.' },
-    { ev: 'drop-station', target: function () { return M.station.el; }, box: [800, 200], title: 'Read the order', text: 'The Orders panel says: <b>MUD → Scrub Brush, then NORMAL or DEEP</b>. <b>Drag the Pants</b> onto the Cleaning Station.' },
-    { ev: 'pretreat-ok', target: function () { return M.station.el; }, box: [800, 200], title: 'Pre-treat', text: 'Pick the <b>Scrub Brush</b> on the rack. Wrong tools waste time and cost a star.' },
-    { ev: 'wash-start', target: function () { return $('m-washer-0'); }, box: [1150, 300], title: 'Wash it', text: 'Mud is loosened! <b>Drag the Pants into Washer A</b> and choose <b>NORMAL WASH</b>.' },
-    { ev: 'dry-start', target: function () { return M.dryer.el; }, box: [760, 300], title: 'Dry it', text: 'When the washer light blinks green, <b>drag the clean, wet Pants into the Dryer</b>. LOW is always safe; HIGH is faster.' },
-    { ev: 'deliver', target: function () { return $('delivery'); }, box: [470, 600], title: 'Deliver', text: 'When it shows <b>READY</b>, drag it to the <b>Delivery Counter</b>. Fast & no mistakes = 3 stars!' },
-    { ev: 'done', target: function () { return $('hud'); }, box: [590, 120], title: 'You\'re open for business!', text: 'More monsters are coming. Watch their <b>patience bars</b>, use both washers, and reach the <b>money goal</b> before the shift ends.', button: 'START THE DAY' }
+    { ev: 'receive', target: function () { return $('spot-0'); }, box: [440, 150], title: 'Có khách tới rồi!', text: 'Golem Bùn cần giúp đỡ. <b>Chạm vào khách</b> để nhận đơn.' },
+    { ev: 'inspect', target: function () { return $('basket'); }, box: [440, 1030], title: 'Kiểm tra món đồ', text: 'Chiếc Quần dài dính bùn đã vào Giỏ đồ. <b>Chạm vào nó</b> để xem vết bẩn và nhãn giặt.' },
+    { ev: 'drop-station', target: function () { return M.station.el; }, box: [440, 880], title: 'Đọc đơn hàng', text: 'Bảng Đơn hàng ghi: <b>BÙN → Bàn chải, rồi giặt THƯỜNG hoặc SÂU</b>. <b>Kéo chiếc Quần</b> lên Bàn xử lý.' },
+    { ev: 'pretreat-ok', target: function () { return M.station.el; }, box: [440, 880], title: 'Xử lý trước', text: 'Chọn <b>Bàn chải</b> trên giá. Chọn sai dụng cụ sẽ mất thời gian và mất một sao.' },
+    { ev: 'wash-start', target: function () { return $('m-washer-0'); }, box: [440, 880], title: 'Đem giặt', text: 'Bùn đã bong ra! <b>Kéo chiếc Quần vào Máy giặt A</b> và chọn <b>GIẶT THƯỜNG</b>.' },
+    { ev: 'dry-start', target: function () { return M.dryer.el; }, box: [440, 1040], title: 'Sấy khô', text: 'Khi đèn máy giặt nháy xanh, <b>kéo chiếc Quần sạch còn ướt vào Máy sấy</b>. THẤP luôn an toàn; CAO thì nhanh hơn.' },
+    { ev: 'deliver', target: function () { return $('delivery'); }, box: [300, 860], title: 'Trả đồ', text: 'Khi đồ hiện <b>XONG</b>, kéo nó ra <b>Quầy trả đồ</b>. Nhanh và không lỗi = 3 sao!' },
+    { ev: 'done', target: function () { return $('hud'); }, box: [240, 150], title: 'Tiệm đã sẵn sàng đón khách!', text: 'Sắp có thêm nhiều quái vật. Để ý <b>thanh kiên nhẫn</b>, dùng cả hai máy giặt và đạt <b>mục tiêu tiền</b> trước khi hết ca.', button: 'BẮT ĐẦU NGÀY' }
   ];
   function showTutorial() {
     var t = G.tutorial; if (!t || t.step < 0) return;
@@ -1776,7 +1858,7 @@ window.GAME_DATA = {
     var box = $('tut-box');
     box.style.left = s.box[0] + 'px'; box.style.top = s.box[1] + 'px';
     box.innerHTML = '<h4>' + s.title + '</h4><div>' + s.text + '</div>' + (s.button ? '<div style="text-align:center;margin-top:10px"><button class="btn small" id="tut-go" style="text-decoration:none;color:#2A2338;font-size:18px">' + s.button + '</button></div>' : '') +
-      '<div class="tut-foot"><span>Tutorial ' + (t.step + 1) + '/' + TUT.length + ' · the shift clock is paused</span><button id="tut-skip">Skip tutorial</button></div>';
+      '<div class="tut-foot"><span>Hướng dẫn ' + (t.step + 1) + '/' + TUT.length + ' · đồng hồ ca đang dừng</span><button id="tut-skip">Bỏ qua hướng dẫn</button></div>';
     box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
     $('tut-skip').onclick = endTutorial;
     if ($('tut-go')) $('tut-go').onclick = endTutorial;
@@ -1792,7 +1874,7 @@ window.GAME_DATA = {
     if (G) { G.tutorial = null; G.clockFrozen = false; }
     save.tutorialDone = true; writeSave();
     hideTutorial();
-    toast('Shop is open! Good luck!', 'ok');
+    toast('Tiệm đã mở cửa! Chúc may mắn!', 'ok');
   }
 
   /* ================= BOOT ================= */
